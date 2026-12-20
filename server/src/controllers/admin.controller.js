@@ -33,19 +33,19 @@ import {registerNewAdminToDB,
     } from '../services/admin.service.js';
 import { ADMIN_ROLES } from '../constants/adminroles.js';
 
-export const registerAdmin = async (req, res, next) => {
-    try{
-        const { username, email, password, role } = req.body;
-        if(!username || !email || !password || !role){
-            return res.status(400).json({ message: "All fields are required" });
-        }
+// export const registerAdmin = async (req, res, next) => {
+//     try{
+//         const { username, email, password, role } = req.body;
+//         if(!username || !email || !password || !role){
+//             return res.status(400).json({ message: "All fields are required" });
+//         }
 
-        const result = await registerNewAdminToDB(username, email, password, role);
-        res.status(201).json(result);
-    }catch(err){
-        next(err);
-    }
-}
+//         const result = await registerNewAdminToDB(username, email, password, role);
+//         res.status(201).json(result);
+//     }catch(err){
+//         next(err);
+//     }
+// }
 
 export const loginAdmin = async (req, res, next) => {
     try{

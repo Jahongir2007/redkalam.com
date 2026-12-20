@@ -17,7 +17,7 @@ import LeaderboardPage from "./pages/leaderboard.page.jsx";
 import ExampleFeedbackPage from "./pages/example.page.jsx";
 import NotFoundPage from "./pages/notfound.jsx";
 import WriteAnonymouslyPage from "./pages/writinganonymously.page.jsx";
-import AdminRegisterPage from "./pages/admin/register.page.jsx";
+// import AdminRegisterPage from "./pages/admin/register.page.jsx";
 import AdminLoginPage from "./pages/admin/login.page.jsx";
 import SuperAdminDashboardPage from "./pages/admin/admin.page.jsx";
 import ManageReadingTestsPage from "./pages/admin/reading.page.jsx";
@@ -64,7 +64,7 @@ const routes = {
     "/example": ExampleFeedbackPage,
     "/writing/anonymously": WriteAnonymouslyPage,
     "/404": NotFoundPage,
-    "/admin/register": AdminRegisterPage,
+    // "/admin/register": AdminRegisterPage,
     "/admin/login": AdminLoginPage,
     "/admin": SuperAdminDashboardPage,
     "/admin/reading": ManageReadingTestsPage,

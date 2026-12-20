@@ -1,11 +1,10 @@
 import express from 'express';
 
-import {adminAuthMiddleware, authMiddleware} from "../middlewares/auth.middleware.js";
+import {adminAuthMiddleware} from "../middlewares/auth.middleware.js";
 import {getAdminDashboard, 
-    registerAdmin, 
+    // registerAdmin,
     loginAdmin, 
     refreshAdminToken, 
-    saveDraftReadingTest, 
     saveReadingTest, 
     getReadingTests, 
     searchReadingTests, 
@@ -40,7 +39,7 @@ import {getAdminDashboard,
 const router = express.Router();
 
 router.get('/dashboard', adminAuthMiddleware, getAdminDashboard);
-router.post('/register', registerAdmin);
+// router.post('/register', registerAdmin);
 router.post('/login', loginAdmin);
 router.post('/token/refresh', adminAuthMiddleware, refreshAdminToken);
 router.post('/reading/tests/save', adminAuthMiddleware, saveReadingTest);
