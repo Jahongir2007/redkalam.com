@@ -17,6 +17,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import userRouter from "./src/routes/user.routes.js";
 import {Server} from "socket.io";
 import {subscriber} from "./src/config/redispubsub.js";
+import adminRouter from "./src/routes/admin.routes.js";
+
+import { startAnalyticsSessionCleanupScheduler } from "./src/scheduler/analyticssessioncleanup.scheduler.js";
+import "./src/workers/analyticssessioncleanup.worker.js";
+import "./src/workers/analytics.worker.js";
+import cookieParser from "cookie-parser";
+import metrics from "./src/services/metrics.service.js";
+import { metricsMiddleware } from "./src/middlewares/metrics.middleware.js";
 
 const app = express();
 
@@ -33,7 +41,15 @@ dbConnection();
 
 app.set("trust proxy", 1);
 
-app.use(cors());
+// app.use(cors());
+app.use(
+    cors({
+        origin: "http://localhost:5173",
+        credentials: true,
+    })
+);
+app.use(cookieParser());
+app.use(metricsMiddleware);
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -47,6 +63,7 @@ app.get('/', (req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);
+app.use('/api/admin', adminRouter);
 
 app.use(errorHandler);
 
@@ -55,9 +72,10 @@ const server = app.listen(PORT, () => console.log(`Listening on port ${PORT}`));
 
 // https://redkalam.com
 // http://localhost:3000
+// http://localhost:5173
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:3000",
+        origin: "http://localhost:5173",
         methods: ["GET", "POST"],
         credentials: true
     }
@@ -78,7 +96,7 @@ subscriber.on("message", (channel, message) => {
 });
 
 io.on("connection", (socket) => {
-
+    metrics.connectionOpened();
     console.log("Connected:", socket.id);
 
     socket.on("join", (userId) => {
@@ -99,3 +117,25 @@ export const google = auth.oauth.google({
 });
 
 export const resendApiKey = process.env.RESEND_API_KEY;
+
+// Application startup
+const startServer = async () => {
+    try {
+        // 1. Connect MongoDB
+        await dbConnection();
+
+        // 2. Start BullMQ scheduler
+        await startAnalyticsSessionCleanupScheduler();
+
+        console.log("Analytics session scheduler initialized");
+
+        console.log("Application initialized successfully");
+
+    } catch (error) {
+        console.error("Application startup failed:", error);
+
+        process.exit(1);
+    }
+};
+
+startServer();

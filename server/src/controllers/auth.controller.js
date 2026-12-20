@@ -184,8 +184,8 @@ export const logInOrRegisterUserWithGoogle = async (req, res, next) => {
 
 export const logInOrRegisterUserWithGoogleCallback = async (req, res, next) => {
     try {
-        const code = req.query.code;
-        const user = await google.callback(code);
+        // const code = req.query.code;
+        const user = await google.callback(req);
 
         const authenticateUserWithGoogleData = await loginOrRegisterUserWithGoogleData(user);
         // return res.status(200).json(authenticateUserWithGoogleData);

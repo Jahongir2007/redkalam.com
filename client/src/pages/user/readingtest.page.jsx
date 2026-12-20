@@ -1,0 +1,609 @@
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { 
+  Clock, 
+  ChevronLeft, 
+  ChevronRight, 
+  Send, 
+  AlertTriangle,
+  BookOpen,
+  CheckSquare,
+  ShieldAlert,
+  ArrowLeft
+} from 'lucide-react';
+import { serverHost } from '../../config/serverhost';
+import DashboardSkeleton from '../../components/ui/dashboard.skeleton';
+import { navigate } from '../../Router';
+
+export default function ReadingTestPage() {
+  const [testData, setTestData] = useState(null);
+  const [activePassageIdx, setActivePassageIdx] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(3600); // 60 minutes
+  const [studentAnswers, setStudentAnswers] = useState({}); // Key: questionNumber, Value: string
+  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  const [testSubmitted, setTestSubmitted] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userScore, setUserScore] = useState(0);
+  const [userResult, setUserResult] = useState([]);
+  const [readingTestTotalQuestions, setReadingTestTotalQuestions] = useState(0);
+  const [IELTSBandScore, setIELTSBandScore] = useState(0);
+
+  // --- ANTI-CHEATING STATE ---
+  const [violationCount, setViolationCount] = useState(0);
+  const [showCheatWarning, setShowCheatWarning] = useState(false);
+  const [lastViolationReason, setLastViolationReason] = useState("");
+
+  const MAX_ALLOWED_VIOLATIONS = 3;
+
+  const handleAutoSubmit = useCallback((reason = "Time expired") => {
+    setTestSubmitted(true);
+    console.log(`Test auto-submitted. Reason: ${reason}`, studentAnswers);
+  }, [studentAnswers]);
+
+  // 2. Anti-Cheating Event Handlers
+  const lastViolationRef = useRef(0);
+
+  const registerViolation = useCallback((reason) => {
+  if (testSubmitted) return;
+
+  const now = Date.now();
+
+  if (now - lastViolationRef.current < 1000) {
+    return;
+  }
+
+  lastViolationRef.current = now;
+
+  setViolationCount(prev => {
+    const updated = prev + 1;
+
+    setLastViolationReason(reason);
+    setShowCheatWarning(true);
+
+    if (updated >= MAX_ALLOWED_VIOLATIONS) {
+      handleAutoSubmit(
+        `Exceeded maximum anti-cheat violations (${MAX_ALLOWED_VIOLATIONS})`
+      );
+    }
+
+    return updated;
+  });
+}, [testSubmitted, handleAutoSubmit]);
+
+  // 3. Monitor Tab Switching, Minimizing ("Svernut"), and Window Blur
+  useEffect(() => {
+    if (testSubmitted) return;
+
+    // Detect Tab Switching or Minimizing Window
+    const handleVisibilityChange = () => {
+      console.log("visibilitychange");
+      if (document.visibilityState === 'hidden') {
+        registerViolation("You switched tabs or minimized the browser window.");
+      }
+    };
+
+    // Detect Opening New Browser Window / Clicking Away
+    const handleWindowBlur = () => {
+      console.log("blur");
+      registerViolation("The exam window lost focus (new window or external app opened).");
+    };
+
+    // Prevent Context Menu (Right Click)
+    const handleContextMenu = (e) => {
+      e.preventDefault();
+    };
+
+    // Prevent Copy/Paste Keyboard Shortcuts
+    const handleKeyDown = (e) => {
+      // Block Ctrl+C, Ctrl+V, Ctrl+T (New Tab), Alt+Tab, F12 (DevTools)
+      if (
+        (e.ctrlKey || e.metaKey) && ['c', 'v', 'a', 't', 'n', 'w'].includes(e.key.toLowerCase()) ||
+        e.key === 'F12' ||
+        e.key === 'Alt'
+      ) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+    document.addEventListener('contextmenu', handleContextMenu);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      document.removeEventListener('contextmenu', handleContextMenu);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [testSubmitted, registerViolation]);
+
+  const initializeAnalytics = async () => {
+    try {
+      console.log(
+        "[Frontend] Initializing analytics session..."
+      );
+
+      const userToken = localStorage.getItem("userToken") ?? 'unknown';
+      const res = await fetch(`${serverHost}/api/user/analytics/session`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${userToken}`
+        }
+      });
+
+      const data = await res.json();
+
+      console.log(
+        "[Frontend] Analytics session initialized:",
+        data
+      );
+
+      if (!res.ok) {
+        throw new Error(
+          data?.message ||
+          "Failed to initialize analytics session"
+        );
+      }
+    } catch (error) {
+      console.error(
+        "Failed to initialize analytics session:",
+        error
+      );
+    }
+  };
+
+  // 1. Fetch test payload from API
+  const fetchReadingTest = async () => {
+    try {
+      const testId = localStorage.getItem('solvingReadingTest') || 'unknown';
+      const userToken = localStorage.getItem('userToken') || '';
+
+      const res = await fetch(`${serverHost}/api/user/reading/test/solve/${testId}`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${userToken}`
+        }
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.error("Failed to fetch reading test:", data?.message || data);
+        return;
+      }
+
+      // Support both { data: { readingTest: ... } } and raw Mongoose object structure
+      const rawTest = data?.data?.readingTest || data?.data || data;
+      setTestData(rawTest);
+    } catch (err) {
+      console.error("Error fetching reading test from server:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const initialize = async () => {
+        try {
+            await initializeAnalytics();
+
+            await fetchReadingTest();
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    initialize();
+  }, []);
+
+  // 2. 60-Minute Countdown Timer Loop
+  // Timer Loop
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      handleAutoSubmit("Time expired");
+      return;
+    }
+    const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+    return () => clearInterval(timer);
+  }, [timeLeft, handleAutoSubmit]);
+
+  // Format seconds -> MM:SS
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleInputChange = (qNumber, value) => {
+    setStudentAnswers(prev => ({
+      ...prev,
+      [qNumber]: value.toUpperCase() // IELTS Standard
+    }));
+  };
+
+  // const handleAutoSubmit = () => {
+  //   setTestSubmitted(true);
+  //   console.log("Time expired! Auto-saved answers:", studentAnswers);
+  // };
+
+  const handleFinalSubmit = async () => {
+    try{
+      setIsSubmitModalOpen(false);
+      const readingTestId = localStorage.getItem('solvingReadingTest') || 'unknown';
+      const userToken = localStorage.getItem('userToken') || 'unknown';
+      const res = await fetch(`${serverHost}/api/user/reading/test/solve/${readingTestId}`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${userToken}`
+        },
+        body: JSON.stringify({
+          userAnswers: studentAnswers
+        })
+      });
+      
+      const data = await res.json();
+      if(!res.ok){
+        console.log("Response from server for submitting user answers is NOT OK", data?.message ?? data);
+      }
+
+
+      setTestSubmitted(true);
+      console.log("Test submitted by user:", studentAnswers);
+      // console.log(data);
+      setUserScore(data?.data?.userScore ?? 0);
+      setUserResult(data?.data?.userResult ?? []);
+      setReadingTestTotalQuestions(data?.data?.totalQuestions ?? 0);
+      setIELTSBandScore(data?.data?.IELTSBandScore ?? 0);
+    }catch(err){
+      console.error("Error occured while submitting the user's answers", err);
+    }
+  };
+
+  // Extract all question numbers across all groups for the bottom footer navigation bar
+  const allQuestionNumbers = useMemo(() => {
+    if (!testData?.questionGroups) return [];
+    const numbers = [];
+
+    testData.questionGroups.forEach(group => {
+      // Check instruction text for bracketed numbers e.g. [3], [4]
+      if (group.instruction) {
+        const matches = [...group.instruction.matchAll(/\[(\d+)\]/g)];
+        matches.forEach(m => numbers.push(parseInt(m[1], 10)));
+      }
+      // Check individual items
+      if (Array.isArray(group.questions)) {
+        group.questions.forEach(q => {
+          if (q.number && !numbers.includes(q.number)) {
+            numbers.push(q.number);
+          }
+        });
+      }
+    });
+
+    return Array.from(new Set(numbers)).sort((a, b) => a - b);
+  }, [testData]);
+
+  // Convert plain passage text with double-newlines (\n\n) into HTML paragraphs
+  const renderPassageBody = (text) => {
+    if (!text) return null;
+    return text.split('\n\n').map((paragraph, idx) => (
+      <p key={idx} className="mb-4 leading-relaxed">
+        {paragraph}
+      </p>
+    ));
+  };
+
+  // Parse inline blank tokens like [3], [4] inside FITB instructions into controlled inputs
+  const renderInstructionWithInputs = (instructionText) => {
+    if (!instructionText) return null;
+    const parts = instructionText.split(/(\[\d+\])/g);
+
+    return parts.map((part, index) => {
+      const match = part.match(/\[(\d+)\]/);
+      if (match) {
+        const qNumber = match[1];
+        return (
+          <span key={index} className="inline-block mx-1 group relative">
+            <span className="absolute -top-4 left-0 text-[10px] font-bold text-emerald-600 font-mono">
+              {qNumber}
+            </span>
+            <input
+              type="text"
+              disabled={testSubmitted}
+              value={studentAnswers[qNumber] || ""}
+              onChange={(e) => handleInputChange(qNumber, e.target.value)}
+              className="border-b-2 border-slate-400 bg-transparent focus:border-emerald-500 focus:bg-emerald-950/20 text-slate-100 outline-none text-center px-2 py-0 w-28 text-sm font-mono tracking-wide uppercase transition-all"
+            />
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
+  if (loading) return <DashboardSkeleton />;
+
+  const passages = testData?.passages || [];
+  const questionGroups = testData?.questionGroups || [];
+  const currentPassage = passages[activePassageIdx] || { title: 'Passage', text: '' };
+
+  // Submission complete screen
+  if (testSubmitted) {
+    return (
+      <div className="h-screen w-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 font-sans">
+        <div className="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-md w-full text-center space-y-4 shadow-xl">
+          <div className="w-16 h-16 bg-emerald-900/40 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/30 text-2xl font-bold">✓</div>
+          <h2 className="text-xl font-bold">Your IELTS Band Score is {IELTSBandScore}</h2>
+          <p className="text-sm text-slate-400 leading-relaxed">
+           You answered {userScore} out of {readingTestTotalQuestions} questions correctly.
+          </p>
+          <div className="bg-slate-950 p-4 rounded-xl text-left border border-slate-800/60 font-mono text-xs max-h-48 overflow-y-auto space-y-2">
+            {userResult.map((question) => (
+              <div
+                key={question.number}
+                className="border-b border-slate-900 py-2 last:border-0"
+              >
+                <div className="flex justify-between">
+                  <span className="text-slate-500">
+                    Item {question.number}
+                  </span>
+
+                  <span
+                    className={`font-bold ${
+                      question.correct
+                        ? "text-emerald-400"
+                        : "text-red-400"
+                    }`}
+                  >
+                    {question.userAnswer || "BLANK"}
+                  </span>
+                </div>
+
+                {!question.correct && (
+                  <div className="mt-1 text-emerald-400">
+                    Correct answer: {question.correctAnswer}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex justify-center">
+            <button
+              onClick={() => navigate("/")}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md flex items-center gap-2"
+            >
+                <ArrowLeft size={18} />
+                Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-screen w-screen bg-slate-900 text-slate-100 flex flex-col overflow-hidden font-sans antialiased select-none">
+      
+      {/* HEADER RIBBON */}
+      <header className="h-16 bg-slate-800 border-b border-slate-700 px-6 flex items-center justify-between shrink-0 shadow-md">
+        <div className="flex items-center gap-3">
+          <div className="bg-emerald-600 text-white px-2 py-1 rounded font-bold text-xs tracking-wider uppercase">
+            IELTS Academic
+          </div>
+          <h1 className="text-lg font-bold tracking-tight text-slate-200 truncate max-w-md">
+            {testData?.title || "Reading Test"}
+          </h1>
+        </div>
+
+        {/* Anti-Cheat Counter Indicator */}
+        <div className="flex items-center gap-2 bg-slate-950/60 border border-slate-700 px-3 py-1.5 rounded-xl">
+          <ShieldAlert className={`w-4 h-4 ${violationCount > 0 ? "text-amber-400" : "text-slate-500"}`} />
+          <span className="text-xs font-mono">
+            Warnings: <strong className={violationCount > 0 ? "text-amber-400" : "text-slate-300"}>{violationCount}/{MAX_ALLOWED_VIOLATIONS}</strong>
+          </span>
+        </div>
+
+        {/* TIMER ZONE */}
+        <div className="flex items-center gap-6">
+          <div className={`flex items-center gap-2.5 px-4 py-2 rounded-xl border font-mono text-xl font-bold transition-all shadow-inner ${
+            timeLeft < 300 
+              ? "bg-red-950/40 text-red-400 border-red-500/30 animate-pulse" 
+              : "bg-slate-950/40 text-emerald-400 border-slate-700"
+          }`}>
+            <Clock className={`w-5 h-5 ${timeLeft < 300 ? "text-red-400" : "text-emerald-400"}`} />
+            {formatTime(timeLeft)}
+          </div>
+
+          <button 
+            onClick={() => setIsSubmitModalOpen(true)}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md flex items-center gap-2"
+          >
+            <Send className="w-4 h-4" /> Submit Paper
+          </button>
+        </div>
+      </header>
+
+      {/* MASTER DUO WORKSPACE WRAPPER */}
+      <main className="flex-1 flex overflow-hidden bg-slate-950">
+        
+        {/* LEFT PANE: READING PASSAGE TEXT */}
+        <section className="w-1/2 h-full flex flex-col bg-white text-slate-900 border-r border-slate-200 overflow-hidden shadow-2xl">
+          <div className="bg-slate-100 border-b border-slate-200 p-2 flex items-center gap-1 shrink-0">
+            {passages.map((p, idx) => (
+              <button
+                key={p.id || idx}
+                onClick={() => setActivePassageIdx(idx)}
+                className={`px-5 py-2.5 text-xs font-bold rounded-lg uppercase tracking-wider border transition-all ${
+                  activePassageIdx === idx 
+                    ? "bg-white text-emerald-700 border-slate-200 shadow-sm" 
+                    : "text-slate-500 border-transparent hover:bg-slate-200/60 hover:text-slate-800"
+                }`}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5" /> Passage {idx + 1}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 p-10 overflow-y-auto selection:bg-emerald-200 text-justify">
+            <h2 className="text-3xl font-serif font-black text-slate-900 mb-6 pb-4 border-b border-slate-100 leading-snug">
+              {currentPassage.title || `Passage ${activePassageIdx + 1}`}
+            </h2>
+            <div className="font-serif text-[17px] text-slate-800 leading-relaxed">
+              {renderPassageBody(currentPassage.text)}
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT PANE: EXAM QUESTIONS */}
+        <section className="w-1/2 h-full flex flex-col bg-slate-900 overflow-hidden">
+          <div className="bg-slate-800/50 border-b border-slate-700/60 px-6 py-3 flex items-center justify-between shrink-0">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+              <CheckSquare className="w-4 h-4 text-emerald-500" /> Active Tasks Sheet
+            </span>
+          </div>
+
+          <div className="flex-1 p-8 overflow-y-auto space-y-6">
+            {questionGroups.map((group, gIdx) => {
+              const isFITB = group.type === "FITB" || group.instruction?.includes('[');
+
+              return (
+                <div key={group.id || gIdx} className="bg-slate-800 border border-slate-700/60 rounded-2xl p-6 shadow-sm">
+                  <div className="flex items-center justify-between border-b border-slate-700/60 pb-3 mb-4">
+                    <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-widest">
+                      Task Group {gIdx + 1}
+                    </h3>
+                    <span className="text-[10px] bg-slate-700 px-2 py-0.5 rounded-md font-mono text-slate-300 font-semibold uppercase">
+                      {group.type}
+                    </span>
+                  </div>
+
+                  {/* Render Instruction / Context block */}
+                  <div className="text-sm text-slate-200 leading-relaxed mb-4 bg-slate-950/40 p-4 rounded-xl border border-slate-700/40 font-sans">
+                    {isFITB ? renderInstructionWithInputs(group.instruction) : group.instruction}
+                  </div>
+
+                  {/* Render standard questions list if present */}
+                  {Array.isArray(group.questions) && group.questions.length > 0 && (
+                    <div className="space-y-3.5">
+                      {group.questions.map((q) => (
+                        <div 
+                          key={q.number} 
+                          id={`question-row-${q.number}`}
+                          className="flex items-start sm:items-center gap-4 py-3 px-4 rounded-xl bg-slate-950/20 border border-transparent hover:border-slate-700/50 transition-all"
+                        >
+                          <span className="font-mono font-bold text-slate-400 bg-slate-950/60 border border-slate-700 w-7 h-7 flex items-center justify-center rounded-lg text-xs shrink-0">
+                            {q.number}
+                          </span>
+                          
+                          <p className="flex-1 text-sm text-slate-200 leading-normal font-medium">
+                            {q.text}
+                          </p>
+                          
+                          <input 
+                            type="text" 
+                            placeholder="Type answer..." 
+                            value={studentAnswers[q.number] || ""}
+                            onChange={(e) => handleInputChange(q.number, e.target.value)}
+                            className="border border-slate-700 bg-slate-950 text-slate-100 rounded-xl px-4 py-1.5 text-sm w-44 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none uppercase font-mono tracking-wider transition-all shadow-inner"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      {/* FOOTER ACTION PANEL & PROGRESS INDEX */}
+      <footer className="h-16 bg-slate-800 border-t border-slate-700 px-6 flex items-center justify-between shrink-0 shadow-2xl z-20">
+        <div className="flex items-center gap-2 overflow-x-auto max-w-4xl no-scrollbar py-1">
+          {allQuestionNumbers.map((num) => {
+            const isAnswered = Boolean(studentAnswers[num] && studentAnswers[num].trim() !== "");
+            return (
+              <button
+                key={num}
+                onClick={() => {
+                  const element = document.getElementById(`question-row-${num}`);
+                  if (element) {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
+                }}
+                className={`w-8 h-8 font-mono text-xs font-bold rounded-lg flex items-center justify-center tracking-tighter transition-all shrink-0 border ${
+                  isAnswered 
+                    ? "bg-emerald-600 text-white border-emerald-500 shadow-md scale-105" 
+                    : "bg-slate-950 text-slate-400 border-slate-700 hover:border-slate-500"
+                }`}
+              >
+                {num}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button 
+            disabled={activePassageIdx === 0}
+            onClick={() => setActivePassageIdx(prev => prev - 1)}
+            className="p-2 border border-slate-700 rounded-xl text-slate-400 hover:text-slate-200 disabled:opacity-30 disabled:hover:text-slate-400 bg-slate-950/40 transition-all"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <span className="text-xs font-bold text-slate-400 tracking-wider px-2 uppercase">
+            PASSAGE {activePassageIdx + 1} OF {passages.length || 1}
+          </span>
+          <button 
+            disabled={activePassageIdx === passages.length - 1 || passages.length === 0}
+            onClick={() => setActivePassageIdx(prev => prev + 1)}
+            className="p-2 border border-slate-700 rounded-xl text-slate-400 hover:text-slate-200 disabled:opacity-30 disabled:hover:text-slate-400 bg-slate-950/40 transition-all"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </footer>
+
+      {/* SUBMISSION MODAL */}
+      {isSubmitModalOpen && (
+        <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3 text-amber-500">
+              <AlertTriangle className="w-6 h-6 shrink-0" />
+              <h3 className="text-lg font-bold text-slate-100">Finish Reading Exam?</h3>
+            </div>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Are you sure you want to finalize your exam answers? You have answered 
+              <span className="text-emerald-400 font-bold px-1 font-mono">
+                {Object.keys(studentAnswers).filter(k => studentAnswers[k].trim() !== "").length}
+              </span> 
+              out of <span className="text-slate-400 font-bold font-mono">{allQuestionNumbers.length}</span> total items.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button 
+                onClick={() => setIsSubmitModalOpen(false)}
+                className="px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-200 uppercase transition-all"
+              >
+                Return to Test
+              </button>
+              <button 
+                onClick={handleFinalSubmit}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 text-xs uppercase rounded-xl transition-all shadow-md"
+              >
+                Confirm Submission
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

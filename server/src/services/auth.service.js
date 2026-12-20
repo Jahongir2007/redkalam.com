@@ -28,6 +28,15 @@ export const getUserByEmailAndPassword = async (email, password) => {
             }
         }
 
+        if(!user.password){
+            return {
+                message: 'This user registered with Google. Sign in with Google',
+                data: {
+                    success: false
+                }
+            }
+        }
+
         const correctPassword = await auth.crypto.verify(password, user.password)
 
         if (!correctPassword) {
@@ -41,9 +50,15 @@ export const getUserByEmailAndPassword = async (email, password) => {
 
         user.password = undefined;
 
-        const userToken = jwt.sign({userId: user._id, username: user.username, email}, process.env.JWT_SECRET, {
+        let userPayload = {userId: user._id, username: user.username, email};
+
+        if(user.isBanned){
+            userPayload.isBanned = true;
+        }
+
+        const userToken = jwt.sign(userPayload, process.env.JWT_SECRET, {
             expiresIn: "20d"
-        })
+        });
 
         return {
             message: 'Successfully verified',
@@ -332,8 +347,19 @@ export const loginOrRegisterUserWithGoogleData = async (googleData) => {
             }
         }
 
+        let tokenPayload = {
+            userId: user._id,
+            username: user.username,
+            email: googleData.email
+        };
+
+
+        if (user.isBanned) {
+            tokenPayload.isBanned = true;
+        }
+
         // user.password = undefined;
-        const userToken = jwt.sign({userId: user._id, username: user.username, email: googleData.email}, process.env.JWT_SECRET, {
+        const userToken = jwt.sign(tokenPayload, process.env.JWT_SECRET, {
             expiresIn: "20d"
         });
 
@@ -346,5 +372,11 @@ export const loginOrRegisterUserWithGoogleData = async (googleData) => {
         };
     }catch (err) {
         console.log("Error occured on loginOrRegisterUserWithGoogleData()", err);
+        return {
+            message: "Error occurred while using google for login or register",
+            data: {
+                success: false
+            }
+        }
     }
 }

@@ -17,6 +17,33 @@ import LeaderboardPage from "./pages/leaderboard.page.jsx";
 import ExampleFeedbackPage from "./pages/example.page.jsx";
 import NotFoundPage from "./pages/notfound.jsx";
 import WriteAnonymouslyPage from "./pages/writinganonymously.page.jsx";
+import AdminRegisterPage from "./pages/admin/register.page.jsx";
+import AdminLoginPage from "./pages/admin/login.page.jsx";
+import SuperAdminDashboardPage from "./pages/admin/admin.page.jsx";
+import ManageReadingTestsPage from "./pages/admin/reading.page.jsx";
+import CreateReadingTestPage from "./pages/admin/createreading.page.jsx";
+import EditReadingTestPage from "./pages/admin/editreading.page.jsx";
+import AdminLogoutPage from "./pages/admin/logoutadmin.page.jsx";
+import CreateListeningTestWorkspace from "./pages/admin/createlistening.page.jsx";
+import ManageListeningTestsPage from "./pages/admin/listening.page.jsx";
+import EditListeningTestPage from "./pages/admin/editlistening.page.jsx";
+import getReadingTestsPage from "./pages/user/readinglist.page.jsx";
+import ReadingTestPage from "./pages/user/readingtest.page.jsx";
+import UserSolvedReadingTestsPage from "./pages/user/solvedreadingtests.page.jsx";
+import GetListeningTestsPage from "./pages/user/listeninglist.page.jsx";
+import ListeningTestPage from "./pages/user/listeningtest.page.jsx";
+import UserSolvedListeningTestsPage from "./pages/user/solvedlisteningtests.page.jsx";
+import UserSolvedReadingTestFeedbackPage from "./pages/user/readingfeedback.page.jsx";
+import UserSolvedListeningTestFeedbackPage from "./pages/user/listeningfeedback.page.jsx";
+import ManageUsersPage from "./pages/admin/user.page.jsx";
+import BannedUserDashboard from "./pages/banneduser.page.jsx";
+import ManageAdminsPage from "./pages/admin/admins.page.jsx";
+import AddNewAdminPage from "./pages/admin/newadmin.page.jsx";
+import InactivatedAdminPage from "./pages/admin/inactivateadmin.page.jsx";
+import ManagePlatformAnalyticsPage from "./pages/admin/analytics.page.jsx";
+import ManageLogsPage from "./pages/admin/logs.page.jsx";
+import PreviewReadingTest from "./pages/admin/readingtestpreview.page.jsx";
+import PreviewListeningTest from "./pages/admin/listeningtestpreview.page.jsx";
 
 const routes = {
     "/": LandingPage,
@@ -37,6 +64,33 @@ const routes = {
     "/example": ExampleFeedbackPage,
     "/writing/anonymously": WriteAnonymouslyPage,
     "/404": NotFoundPage,
+    "/admin/register": AdminRegisterPage,
+    "/admin/login": AdminLoginPage,
+    "/admin": SuperAdminDashboardPage,
+    "/admin/reading": ManageReadingTestsPage,
+    "/admin/reading/create/test": CreateReadingTestPage,
+    "/admin/reading/edit": EditReadingTestPage,
+    "/admin/logout": AdminLogoutPage,
+    "/admin/listening/create/test": CreateListeningTestWorkspace,
+    "/admin/listening": ManageListeningTestsPage,
+    "/admin/listening/edit": EditListeningTestPage,
+    "/user/reading": getReadingTestsPage,
+    "/user/reading/test/solve": ReadingTestPage,
+    "/user/reading/solved": UserSolvedReadingTestsPage,
+    "/user/listening": GetListeningTestsPage,
+    "/user/listening/test/solve": ListeningTestPage,
+    "/user/listening/solved": UserSolvedListeningTestsPage,
+    "/user/reading/feedback": UserSolvedReadingTestFeedbackPage,
+    "/user/listening/feedback": UserSolvedListeningTestFeedbackPage,
+    "/admin/users": ManageUsersPage,
+    "/banned": BannedUserDashboard,
+    "/admin/admins": ManageAdminsPage,
+    "/admin/admin/create": AddNewAdminPage,
+    "/inactivated": InactivatedAdminPage,
+    "/admin/analytics": ManagePlatformAnalyticsPage,
+    "/admin/logs": ManageLogsPage,
+    "/admin/reading/preview": PreviewReadingTest,
+    "/admin/listening/preview": PreviewListeningTest,
 };
 
 export default function App() {

@@ -5,7 +5,7 @@ import Input from "../components/ui/input.jsx";
 import { Button } from "../components/ui/button.jsx";
 import {serverHost} from "../config/serverhost.jsx";
 import {navigate} from "../Router.jsx";
-import {useAuth} from "../hooks/auth.hook.jsx";
+import {useAuth, useAdminAuth} from "../hooks/auth.hook.jsx";
 import DashboardSkeleton from "../components/ui/dashboard.skeleton.jsx";
 import GoogleButton from "../components/ui/googlebutton.jsx";
 import AnonymousButton from "../components/ui/anonymousbutton.jsx";
@@ -17,15 +17,18 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
 
     const isAuth = useAuth();
-    if (isAuth === null) return <DashboardSkeleton />;
+    const isAdminAuth = useAdminAuth();
+    if (isAuth === null || isAdminAuth === null) return <DashboardSkeleton />;
 
     if (isAuth) {
         navigate("/user");
+    } else if (isAdminAuth) {
+        navigate("/admin");
     }
 
     const handleLogin = async () => {
         try{
-            const res = await fetch(`/api/auth/login`, {
+            const res = await fetch(`${serverHost}/api/auth/login`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

@@ -1,12 +1,26 @@
-import {client} from "../../index.js";
 import {essayQueue} from "../queues/essay.queue.js";
 import {
     essayFeedbackSave,
     getUserEssayAndFeedbackById,
     getEssayFeedbackByIdFromDb,
     getUserIELTSScores,
-    getLeaderBoardFromDb, getEssayFeedbackFromDbForPDFFile
+    getLeaderBoardFromDb, 
+    getEssayFeedbackFromDbForPDFFile,
+    getReadingTestsFromDB,
+    getReadingTestAndQuestionsFromDB,
+    getReadingTestAnswersAndCompareWithUserAnswers,
+    getUserReadingTestResultsFromDB,
+    searchReadingTestFromDB,
+    getListeningTestsFromDB,
+    getListeningTestQuestionsAndAnswers,
+    getListeningTestAnswersAndCompareWithAnswers,
+    getUserListeningTestResultsFromDB,
+    searchListeningTestFromDB,
+    getUserSolvedReadingTestFeedbackFromDB,
+    getUserSolvedListeningTestFeedbackFromDB,
+    getOrCreateAnalyticsSession
 } from "../services/user.service.js";
+import { trackEvent } from "../helpers/analyticsevent.helper.js";
 
 import crypto from "crypto";
 
@@ -723,6 +737,10 @@ Respond ONLY with valid JSON in this exact shape, no prose, no markdown fences:
   "next_steps": ["concrete improvement 1", "concrete improvement 2", "concrete improvement 3"]
 }`;
 
+function isEmpty(value) {
+    return typeof value !== "string" || value.trim() === "";
+}
+
 export const essayEvaluation = async (req, res, next) => {
     try{
         const {userId} = req.user;
@@ -939,3 +957,288 @@ export const getEssayFeedbackPDFFile = async (req, res, next) => {
         next(err);
     }
 }
+
+export const getReadingTests = async (req, res, next) => {
+    try{
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
+
+        const resultReadingTests = await getReadingTestsFromDB(page, limit);
+        return res.status(200).json(resultReadingTests);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const startSolvingReadingTest = async (req, res, next) => {
+    try{
+        const {id} = req.params;
+        
+        if(isEmpty(id)){
+            return res.json({
+                message: "Test id is empty",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        const readingTestData = await getReadingTestAndQuestionsFromDB(id);
+
+        console.log(
+            "[ReadingTest] test_started triggered",
+            {
+                method: req.method,
+                url: req.originalUrl,
+                testId: id,
+                sessionId: req.analyticsSessionId,
+            }
+        );
+
+        // Analytics
+        trackEvent({
+            req,
+            event: "test_started",
+            testType: "reading",
+            testId: id,
+        }).catch((err) => {
+            console.error("Failed to track test_started:", err);
+        });
+
+        return res.json(readingTestData);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const checkUserReadingTestAnswers = async (req, res, next) => {
+    try{
+        const {id} = req.params;
+        const {userId} = req.user;
+        const {userAnswers} = req.body;
+        
+        if(isEmpty(id)){
+            return res.json({
+                message: "Reading Test id is undefined",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        if (Object.keys(userAnswers).length === 0) {
+            return res.json({
+                message: "User answers are empty",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        // console.log(userAnswers);
+
+        const readingTestSolvedByUserResult = await getReadingTestAnswersAndCompareWithUserAnswers(userId, id, userAnswers);
+
+        // Analytics
+        trackEvent({
+            req,
+            event: "test_completed",
+            testType: "reading",
+            testId: id,
+            metadata: {
+                // adapt these to your actual result structure
+                bandScore: readingTestSolvedByUserResult?.data?.IELTSBandScore,
+            },
+        }).catch((err) => {
+            console.error("Failed to track test_completed:", err);
+        });
+
+        return res.json(readingTestSolvedByUserResult);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const getUserReadingTestResults = async (req, res, next) => {
+    try{
+        const {userId} = req.user;
+        const limit = Math.min(Number(req.query.limit) || 5, 10);
+        const page = Math.max(Number(req.query.page) || 1, 1);
+
+        const userReadingTestResults = await getUserReadingTestResultsFromDB(userId, limit, page);
+        return res.json(userReadingTestResults);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const searchReadingTest = async (req, res, next) => {
+    try{
+        const {q} = req.query;
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
+
+        if(!q){
+            return res.json([]);
+        }
+        
+        const searchReadingTestResult = await searchReadingTestFromDB(q, limit, page);
+        return res.json(searchReadingTestResult);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const getListeningTests = async (req, res, next) => {
+    try{
+        const limit = Math.min(Number(req.query.limit) || 5, 10);
+        const page = Math.max(Number(req.query.page) || 1, 1);
+
+        const listeningTests = await getListeningTestsFromDB(limit, page);
+        return res.json(listeningTests);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const startSolvingListeningTest = async (req, res, next) => {
+    try{
+        const {id} = req.params;
+
+        if(isEmpty(id)){
+            return res.status(400).json({
+                message: "Listening id is empty"
+            });
+        }
+
+        const listeningTestShouldBeSolvedByUser = await getListeningTestQuestionsAndAnswers(id);
+
+         // Analytics
+        trackEvent({
+            req,
+            event: "test_started",
+            testType: "listening",
+            testId: id,
+        }).catch((err) => {
+            console.error("Failed to track test_started:", err);
+        });
+
+        return res.json(listeningTestShouldBeSolvedByUser);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const checkUserListeningTestAnswer = async (req, res, next) => {
+    try{
+        const {id} = req.params;
+        const {userId} = req.user;
+        const {userAnswers} = req.body;
+
+        if(isEmpty(id)){
+            return res.status(400).json({
+                message: "Listening id is empty"
+            });
+        }
+
+        if(Object.keys(userAnswers).length === 0){
+            return res.status(400).json({
+                message: "User answers are empty"
+            });
+        }
+
+        const userListeningTestResult = await getListeningTestAnswersAndCompareWithAnswers(userId, id, userAnswers);
+
+        // Analytics
+        trackEvent({
+            req,
+            event: "test_completed",
+            testType: "listening",
+            testId: id,
+            metadata: {
+                // adapt these to your actual result structure
+                bandScore: userListeningTestResult?.data?.IELTSBandScore,
+            },
+        }).catch((err) => {
+            console.error("Failed to track test_completed:", err);
+        });
+
+        return res.json(userListeningTestResult);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const getUserListeningTestResults = async (req, res, next) => {
+    try{
+        const {userId} = req.user;
+        const limit = Math.min(Number(req.query.limit) || 5, 10);
+        const page = Math.max(Number(req.query.page) || 1, 1);
+
+        const userSolvedListeningTests = await getUserListeningTestResultsFromDB(userId, limit, page);
+        return res.json(userSolvedListeningTests);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const searchListeningTests = async (req, res, next) => {
+    try{
+        const {q} = req.query;
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
+
+        if(!q){
+            return res.json([]);
+        }
+
+        const searchResult = await searchListeningTestFromDB(q, limit, page);
+        return res.json(searchResult);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const userSolvedReadingTestFeedback = async (req, res, next) => {
+    try{
+        const {id} = req.params;
+
+        const readingTestFeedback = await getUserSolvedReadingTestFeedbackFromDB(id);
+        return res.json(readingTestFeedback);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const userSolvedListeningTestFeedback = async (req, res, next) => {
+    try{
+        const {id} = req.params;
+
+        const listeningTestFeedback = await getUserSolvedListeningTestFeedbackFromDB(id);
+        return res.json(listeningTestFeedback);
+    }catch(err){
+        next(err);
+    }
+}
+
+export const initializeAnalyticsSession = async (req, res, next) => {
+    try {
+        const result = await getOrCreateAnalyticsSession(req, res);
+
+        console.log(
+            "[AnalyticsSession] Created/found:",
+            result.sessionId
+        );
+
+        return res.status(200).json({
+            message: "Analytics session initialized",
+            data: {
+                success: true,
+                sessionId: result.sessionId,
+                anonymousId: result.anonymousId,
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};

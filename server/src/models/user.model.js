@@ -41,6 +41,10 @@ const UserSchema = new mongoose.Schema({
     googleId: {
         type: String,
         required: false,
+    },
+    isBanned: {
+        type: Boolean,
+        default: false
     }
 }, {timestamps: true});
 
