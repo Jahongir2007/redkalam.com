@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "../components/ui/button.jsx";
 import { Card, CardContent } from "../components/ui/card.jsx";
 // import {useAuth} from "../hooks/auth.hook.jsx";
@@ -15,6 +15,8 @@ export default function WriteAnonymouslyPage() {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [sufficientWordCount, setSufficientWordCount] = useState(false);
+    // Room of the essay we are waiting for. Rooms are lost on reconnect, so we join again.
+    const pendingRoomRef = useRef(null);
     // const isAuth = useAuth();
 
     // Load draft
@@ -81,38 +83,59 @@ export default function WriteAnonymouslyPage() {
 
             console.log("Essay completed:", data);
 
+            pendingRoomRef.current = null;
             setResult(data.result);
             // setEssayIdForDownloadPDF(data.essayId);
 
             setLoading(false);
         };
 
+        // A stale login token in localStorage makes the server refuse the connection.
+        // This page doesn't need a login, so drop the bad token and connect without it.
+        const handleConnectError = (err) => {
+            if (err?.message === "Unauthorized") {
+                localStorage.removeItem("userToken");
+                socket.connect();
+            }
+        };
+
+        const handleConnect = () => {
+            if (pendingRoomRef.current) {
+                socket.emit("join-anonymous", pendingRoomRef.current);
+            }
+        };
+
         socket.on(
             "essay-completed",
             handleAnonymousEssayCompleted
         );
+        socket.on("connect", handleConnect);
+        socket.on("connect_error", handleConnectError);
+        socket.connect();
 
         return () => {
             socket.off(
                 "essay-completed",
                 handleAnonymousEssayCompleted
             );
+            socket.off("connect", handleConnect);
+            socket.off("connect_error", handleConnectError);
+            socket.disconnect();
         };
 
     }, []);
 
     const handleAnonymSubmit = async () => {
+        if(wordCount < 50){
+            setSufficientWordCount(true);
+            return;
+        }
+
         try{
+            setSufficientWordCount(false);
+            setResult(null);
+            // Stays true until the result arrives over the socket (or the request fails)
             setLoading(true);
-            // console.log("Essay:", essay);
-            // send to backend / AI
-
-            if(wordCount < 50){
-                setSufficientWordCount(true);
-                return;
-            }
-
-            // const userToken = localStorage.getItem("userToken") ?? 'Unknown';
 
             const anonymousEssayEvaluationRes = await fetch(`${serverHost}/api/user/essay/anonymous/evaluate`, {
                 method: "POST",
@@ -128,22 +151,22 @@ export default function WriteAnonymouslyPage() {
 
             const anonymousEssayEvaluationResData = await anonymousEssayEvaluationRes.json();
 
-            if (!anonymousEssayEvaluationRes.ok) {
+            // Random id of this essay's result room; only this browser knows it
+            const roomToken = anonymousEssayEvaluationResData?.data?.userId;
+
+            if (!anonymousEssayEvaluationRes.ok || !roomToken) {
                 console.log("Anonymous essay evaluation res data", anonymousEssayEvaluationResData);
+                setLoading(false);
+                return;
             }
 
-            console.log(anonymousEssayEvaluationResData);
-            localStorage.setItem("anonymousUserId", anonymousEssayEvaluationResData.data.userId);
-            console.log("anonymousUserId", anonymousEssayEvaluationResData.data.userId);
-
-            // setResult(anonymousEssayEvaluationResData);
             localStorage.removeItem("essayDraft");
             localStorage.removeItem("essayTopicDraft");
 
-            socket.emit("join", anonymousEssayEvaluationResData.data.userId ?? 'Unknown');
+            pendingRoomRef.current = roomToken;
+            socket.emit("join-anonymous", roomToken);
         }catch(err){
             console.error("Error occured on handleSubmit()",err);
-        }finally {
             setLoading(false);
         }
     };
