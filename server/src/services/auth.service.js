@@ -302,15 +302,9 @@ export const updatePasswordWithResetToken = async (resetToken, newPassword) => {
     }
 
     try{
-        const userId = await redis.multi().get(resetKey(resetToken)).del(resetKey(resetToken));
-        if (!userId) {
-            return { 
-                message: "Reset link expired or already used", 
-                data: { 
-                    success: false 
-                } 
-            } 
-        };
+        const results = await redis.multi().get(resetKey(resetToken)).del(resetKey(resetToken)).exec();
+        const [getErr, userId] = results?.[0] ?? [];
+        if (getErr) throw getErr;
         const user = await User.findById(userId);
         if (!user) {
             return {
