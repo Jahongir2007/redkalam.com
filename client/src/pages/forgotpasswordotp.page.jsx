@@ -5,11 +5,13 @@ import Input from "../components/ui/input.jsx";
 import { Button } from "../components/ui/button.jsx";
 // import {serverHost} from "../config/serverhost.jsx";
 import {navigate} from "../Router.jsx";
+import { usePasswordResetStore } from "../stores/passwordreset.store.js";
 
 export default function ForgotPasswordOtpVerificationPage() {
     const [otpCode, setOtpCode] = useState("");
     const [serverResponse, setServerResponse] = useState("");
     const [loading, setLoading] = useState(false);
+    const setResetToken = usePasswordResetStore((state) => state.setResetToken);
 
     const handleOtpVerificationForPasswordChanging = async () => {
         try{
@@ -34,14 +36,21 @@ export default function ForgotPasswordOtpVerificationPage() {
                 console.log(data);
             }
 
-            if(data?.message === "Successfully verified" && data?.data?.success){
+            const passwordResetToken = data?.data?.passwordResetToken;
+
+            if(data?.data?.success && passwordResetToken){
+                // Kept in memory only (see passwordreset.store.js), never in localStorage or the URL
+                setResetToken(passwordResetToken);
                 navigate("/reset/password");
-            }else if(data?.message === "Invalid OTP Code" && !data?.data?.success){
+            }else if(data?.message === "Invalid OTP Code"){
                 setServerResponse("OTP code is wrong or expired");
+            }else{
+                setServerResponse("Something went wrong. Please try again.");
             }
 
         }catch(err){
             console.log("Error on handleOtpVerificationPasswordChanging()",err);
+            setServerResponse("Something went wrong. Please try again.");
         }finally{
             setLoading(false);
         }
@@ -95,7 +104,7 @@ export default function ForgotPasswordOtpVerificationPage() {
                         <div className="text-center text-sm text-gray-500 mt-2">
                             Don’t you recieve OTP code?{" "}
                             <a
-                                href="/resend/otp"
+                                href="/forgot/password"
                                 className="text-black font-medium hover:underline"
                             >
                                 Resend code
