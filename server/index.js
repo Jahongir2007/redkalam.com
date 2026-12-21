@@ -114,10 +114,14 @@ io.on("connection", (socket) => {
             socket.join(anonymousRoom(roomToken));
         }
 
-        const saved = await publisher.get(`anon-result:${roomToken}`);
-        if (saved) {
-            const d = JSON.parse(saved);
-            socket.emit("essay-completed", { essayId: d.essayId, result: d.result });
+        try{
+            const saved = await publisher.get(`anon-result:${roomToken}`);
+            if (saved) {
+                const d = JSON.parse(saved);
+                socket.emit("essay-completed", { essayId: d.essayId, result: d.result });
+            }
+        }catch(err){
+            console.error("join-anonymous: could not read saved result:", err.message);
         }
     });
 });
