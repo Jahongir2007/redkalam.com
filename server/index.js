@@ -25,6 +25,8 @@ import "./src/workers/analytics.worker.js";
 import cookieParser from "cookie-parser";
 import metrics from "./src/services/metrics.service.js";
 import { metricsMiddleware } from "./src/middlewares/metrics.middleware.js";
+import jwt from "jsonwebtoken";
+import {publisher} from "./src/config/redispubsub.js";
 
 const app = express();
 
@@ -81,31 +83,66 @@ const io = new Server(server, {
     }
 });
 
-subscriber.subscribe("essay-completed");
+const userRoom = (userId) => `user:${userId}`;
+const anonymousRoom = (roomToken) => `anon:${roomToken}`;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-subscriber.on("message", (channel, message) => {
-    if(channel === "essay-completed") {
+io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+    if(!token) return next();
 
-        const data = JSON.parse(message);
-
-        io.to(data.userId).emit(
-            "essay-completed",
-            data
-        );
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (!decoded.userId) return next(new Error("Unauthorized"));
+        socket.data.userId = String(decoded.userId);
+        next();
+    } catch {
+        next(new Error("Unauthorized"));
     }
 });
 
 io.on("connection", (socket) => {
     metrics.connectionOpened();
-    console.log("Connected:", socket.id);
+    socket.on("disconnect", () => metrics.connectionClosed());
 
-    socket.on("join", (userId) => {
-        socket.join(userId);
+    if (socket.data.userId) {
+        socket.join(userRoom(socket.data.userId));
+    }
+
+    socket.on("join-anonymous", async (roomToken) => {
+        if (typeof roomToken === "string" && UUID_RE.test(roomToken)) {
+            socket.join(anonymousRoom(roomToken));
+        }
+
+        try{
+            const saved = await publisher.get(`anon-result:${roomToken}`);
+            if (saved) {
+                const d = JSON.parse(saved);
+                socket.emit("essay-completed", { essayId: d.essayId, result: d.result });
+            }
+        }catch(err){
+            console.error("join-anonymous: could not read saved result:", err.message);
+        }
     });
-
 });
 
-console.log(process.env.JWT_SECRET ?? "undefined");
+subscriber.subscribe("essay-completed");
+
+subscriber.on("message", (channel, message) => {
+    if (channel !== "essay-completed") return;
+
+    let data;
+    try {
+        data = JSON.parse(message);
+    } catch {
+        return console.error("Invalid essay-completed message");
+    }
+
+    const room = data.anonymous ? anonymousRoom(data.userId) : userRoom(data.userId);
+    io.to(room).emit("essay-completed", { essayId: data.essayId, result: data.result });
+});
+
+// console.log(process.env.JWT_SECRET ?? "undefined");
 console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID);
 console.log("GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET ? "OK" : "MISSING");
 console.log("GOOGLE_REDIRECT_URI:", process.env.GOOGLE_REDIRECT_URI);
