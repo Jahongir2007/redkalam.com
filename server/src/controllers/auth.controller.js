@@ -202,14 +202,14 @@ export const logInOrRegisterUserWithGoogleCallback = async (req, res, next) => {
     }
 }
 
-export const checkGoogleCredential = async (req, res, next) => {
-    try {
-        return res.status(200).json({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            redirectUri: process.env.GOOGLE_REDIRECT_URI,
-        })
-    }catch(err){
-        next(err);
-    }
-}
+// export const checkGoogleCredential = async (req, res, next) => {
+//     try {
+//         return res.status(200).json({
+//             clientId: process.env.GOOGLE_CLIENT_ID,
+//             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+//             redirectUri: process.env.GOOGLE_REDIRECT_URI,
+//         })
+//     }catch(err){
+//         next(err);
+//     }
+// }

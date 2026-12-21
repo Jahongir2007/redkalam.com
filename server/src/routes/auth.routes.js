@@ -2,7 +2,7 @@ import express from 'express';
 import {
     userLogin, userRegister, userVerification, userVerificationByResendOtp, forgotPassword,
     forgotPasswordOtpVerification, resetPassword, refreshUserToken, logInOrRegisterUserWithGoogle,
-    logInOrRegisterUserWithGoogleCallback, checkGoogleCredential
+    logInOrRegisterUserWithGoogleCallback
 } from "../controllers/auth.controller.js";
 import {authMiddleware} from "../middlewares/auth.middleware.js";
 
@@ -18,7 +18,7 @@ router.post('/password/reset', resetPassword);
 router.get('/token/refresh', authMiddleware, refreshUserToken);
 router.get('/google', logInOrRegisterUserWithGoogle);
 router.get('/google/callback', logInOrRegisterUserWithGoogleCallback);
-router.get('/check/google/credential', checkGoogleCredential);
+// router.get('/check/google/credential', checkGoogleCredential);
 
 export default router;
 
