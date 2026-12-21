@@ -26,6 +26,7 @@ import cookieParser from "cookie-parser";
 import metrics from "./src/services/metrics.service.js";
 import { metricsMiddleware } from "./src/middlewares/metrics.middleware.js";
 import jwt from "jsonwebtoken";
+import {publisher} from "./src/config/redispubsub.js";
 
 const app = express();
 
@@ -108,9 +109,15 @@ io.on("connection", (socket) => {
         socket.join(userRoom(socket.data.userId));
     }
 
-    socket.on("join-anonymous", (roomToken) => {
+    socket.on("join-anonymous", async (roomToken) => {
         if (typeof roomToken === "string" && UUID_RE.test(roomToken)) {
             socket.join(anonymousRoom(roomToken));
+        }
+
+        const saved = await publisher.get(`anon-result:${roomToken}`);
+        if (saved) {
+            const d = JSON.parse(saved);
+            socket.emit("essay-completed", { essayId: d.essayId, result: d.result });
         }
     });
 });

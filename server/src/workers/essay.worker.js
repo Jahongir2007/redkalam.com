@@ -151,10 +151,12 @@ Respond ONLY with valid JSON in this exact shape, no prose, no markdown fences:
                     );
                 }
 
+                await publisher.set(`anon-result:${userId}`, payload, "EX", 600);
                 await publisher.publish(
                     "essay-completed",
                     JSON.stringify({
                         userId,
+                        anonymous: true,
                         essayId: saveEssayEvaluation.data.newEssayId,
                         result: mockFeedback
                     })
