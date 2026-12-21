@@ -274,7 +274,7 @@ export const verifyUserByOtpCodeForPasswordChanging = async (email, otpCode) => 
         const resetToken = crypto.randomBytes(32).toString("hex");
         await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
 
-        user.allowedForPasswordChanging = true;
+        // user.allowedForPasswordChanging = true;
         await user.save();
 
         return {
@@ -305,6 +305,14 @@ export const updatePasswordWithResetToken = async (resetToken, newPassword) => {
         const results = await redis.multi().get(resetKey(resetToken)).del(resetKey(resetToken)).exec();
         const [getErr, userId] = results?.[0] ?? [];
         if (getErr) throw getErr;
+        if(!userId){
+            return {
+                message: 'Reset link expired or already used',
+                data: {
+                    success: false
+                }
+            }
+        }
         const user = await User.findById(userId);
         if (!user) {
             return {

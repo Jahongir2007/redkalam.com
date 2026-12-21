@@ -8,7 +8,7 @@ import {
     resendOtpToUserById,
     updatePasswordWithResetToken,
     verifyUserByOtpCodeForPasswordChanging,
-    updatePasswordByEmail,
+    passwordResetByEmail,
     loginOrRegisterUserWithGoogleData
 } from "../services/auth.service.js";
 import jwt from 'jsonwebtoken';
@@ -134,12 +134,12 @@ export const resetPassword = async (req, res, next) => {
     try {
         const {resetToken, password} = req.body;
         if (!resetToken || !password) {
-            return res.status(400).json(JSON.stringify({
+            return res.status(400).json({
                 message: "Reset token and password are required",
                 data: {
                     success: false,
                 }
-            }));
+            });
         }
 
         const result = await updatePasswordWithResetToken(resetToken, password);
