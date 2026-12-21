@@ -129,9 +129,8 @@ export default function WritePage() {
                 return;
             }
 
-            if (essayEvaluationResData.message === "Essay queued" && essayEvaluationResData.data?.success) {
-                setLoading(true);
-            }
+            // Don't set loading again here: the result can arrive over the socket before this
+            // response does, and turning the spinner back on would hide that result.
             
             localStorage.removeItem("essayDraft");
             localStorage.removeItem("essayTopicDraft");
