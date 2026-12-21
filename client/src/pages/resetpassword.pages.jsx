@@ -1,28 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Input from "../components/ui/input.jsx";
 import { Button } from "../components/ui/button.jsx";
 // import {serverHost} from "../config/serverhost.jsx";
 import {navigate} from "../Router.jsx";
+import { usePasswordResetStore } from "../stores/passwordreset.store.js";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 export default function ResetPasswordPage() {
+    // Copy the one-time token into this page's own state once, then clear the shared store
+    // (in the effect below), so it only lives here while the user types the new password.
+    const [resetToken] = useState(() => usePasswordResetStore.getState().resetToken);
     const [newPassword, setNewPassword] = useState("");
     const [serverResponse, setServerResponse] = useState("");
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
 
+    useEffect(() => {
+        usePasswordResetStore.getState().clearResetToken();
+
+        // No token: the page was refreshed or opened directly, so the flow has to start again
+        if(!resetToken){
+            navigate("/forgot/password");
+        }
+    }, [resetToken]);
+
     const handleResetPassword = async () => {
+        if(newPassword.length < MIN_PASSWORD_LENGTH){
+            setServerResponse(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+            return;
+        }
+
         try{
             setLoading(true);
-            const userEmailForPasswordChanging = localStorage.getItem("userEmailForPasswordChanging");
-            // const decodedUserToken = jwtDecode(userToken);
+            setServerResponse("");
             const res = await fetch(`/api/auth/password/reset`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({email: userEmailForPasswordChanging, password: newPassword}),
+                body: JSON.stringify({resetToken, password: newPassword}),
             });
 
             const data = await res.json();
@@ -30,17 +49,23 @@ export default function ResetPasswordPage() {
                 console.log(data);
             }
 
-            if(data?.message === "Password successfully changed" && data?.data?.success){
+            if(data?.data?.success){
+                localStorage.removeItem("userEmailForPasswordChanging");
                 setSuccessMessage("New password successfully set");
                 setTimeout(()=> navigate("/login"), 2000);
             }else{
-                setServerResponse(data?.message);
+                setServerResponse(data?.message || "Something went wrong. Please try again.");
             }
         }catch(err){
             console.log("Error on handleResetPassword()",err);
+            setServerResponse("Something went wrong. Please try again.");
         }finally{
             setLoading(false);
         }
+    }
+
+    if(!resetToken){
+        return null;
     }
 
     return (
@@ -80,7 +105,7 @@ export default function ResetPasswordPage() {
                         <Button
                             className="w-full rounded-full py-2 mt-2"
                             onClick={handleResetPassword}
-                            disabled={loading}
+                            disabled={loading || Boolean(successMessage)}
                         >
                             {loading ? (
                                 <>
@@ -93,12 +118,12 @@ export default function ResetPasswordPage() {
                         </Button>
 
                         <div className="text-center text-sm text-gray-500 mt-2">
-                            Don’t you recieve OTP code?{" "}
+                            Link expired?{" "}
                             <a
-                                href="/resend/otp"
+                                href="/forgot/password"
                                 className="text-black font-medium hover:underline"
                             >
-                                Resend code
+                                Start over
                             </a>
                         </div>
                     </div>
