@@ -6,9 +6,9 @@ import {
     registerNewUserByEmail,
     verifyUserByOtpCode,
     resendOtpToUserById,
-    passwordResetByEmail,
+    updatePasswordWithResetToken,
     verifyUserByOtpCodeForPasswordChanging,
-    updatePasswordByEmail,
+    passwordResetByEmail,
     loginOrRegisterUserWithGoogleData
 } from "../services/auth.service.js";
 import jwt from 'jsonwebtoken';
@@ -132,18 +132,18 @@ export const forgotPasswordOtpVerification = async (req, res, next) => {
 
 export const resetPassword = async (req, res, next) => {
     try {
-        const {email, password} = req.body;
-        if (!email || !password) {
-            return res.status(401).json(JSON.stringify({
-                message: "Email or/and password is/are not filled",
+        const {resetToken, password} = req.body;
+        if (!resetToken || !password) {
+            return res.status(400).json({
+                message: "Reset token and password are required",
                 data: {
                     success: false,
                 }
-            }));
+            });
         }
 
-        const passwordReset = await updatePasswordByEmail(email, password);
-        return res.status(200).json(passwordReset);
+        const result = await updatePasswordWithResetToken(resetToken, password);
+        return res.status(result.data.success ? 200 : 400).json(result);
     }catch(err){
         next(err);
     }
@@ -202,14 +202,14 @@ export const logInOrRegisterUserWithGoogleCallback = async (req, res, next) => {
     }
 }
 
-export const checkGoogleCredential = async (req, res, next) => {
-    try {
-        return res.status(200).json({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            redirectUri: process.env.GOOGLE_REDIRECT_URI,
-        })
-    }catch(err){
-        next(err);
-    }
-}
+// export const checkGoogleCredential = async (req, res, next) => {
+//     try {
+//         return res.status(200).json({
+//             clientId: process.env.GOOGLE_CLIENT_ID,
+//             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+//             redirectUri: process.env.GOOGLE_REDIRECT_URI,
+//         })
+//     }catch(err){
+//         next(err);
+//     }
+// }

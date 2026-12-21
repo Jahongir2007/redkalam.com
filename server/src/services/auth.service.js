@@ -3,6 +3,8 @@ dotenv.config();
 import {User} from "../models/user.model.js";
 import AuthVerify from "auth-verify";
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import { redisConnection as redis } from "../config/redis.js";
 
 const auth = new AuthVerify({});
 // import {resendApiKey} from "../../index.js";
@@ -249,66 +251,80 @@ export const passwordResetByEmail = async (email) => {
     }
 }
 
+const RESET_TTL_SECONDS = 10 * 60;
+const resetKey = (token) => `reset:password:${crypto.createHash("sha256").update(token).digest("hex")}`;
 export const verifyUserByOtpCodeForPasswordChanging = async (email, otpCode) => {
+    if (typeof email !== "string" || !["string", "number"].includes(typeof otpCode)) {
+            return { message: "Invalid request", data: { success: false } };
+        }
+    const normalizedEmail = email.trim().toLowerCase();
+    
     try {
-        const user = await User.findOne({email});
+        const user = await User.findOne({email: normalizedEmail}).select("_id");
         if (!user) {
-            return {
-                message: 'User not exist',
-                data: {
-                    success: false
-                }
-            }
+            return { message: "Invalid OTP Code", data: { success: false } };
         }
 
-        const valid = await auth.otp.verify(email, otpCode);
-        if (!valid){
-            return {
-                message: 'Invalid OTP Code',
-                data: {
-                    success: false
-                }
-            }
+        try{
+            await auth.otp.verify(email, otpCode);
+        }catch {
+            return { message: "Invalid OTP Code", data: { success: false } };
         }
 
-        user.allowedForPasswordChanging = true;
-        await user.save();
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
+
+        // user.allowedForPasswordChanging = true;
+        // await user.save();
 
         return {
             message: 'Successfully verified',
             data: {
                 success: true,
+                passwordResetToken: resetToken
             }
         }
 
     }catch(err){
         console.log("Error occured on verifyUserByOtpCodeForPasswordChanging()", err);
+        return {
+            message: 'Error occured while verifying user by OTP code',
+            data: {
+                success: false
+            }
+        }
     }
 }
 
-export const updatePasswordByEmail = async (email, password) => {
+export const updatePasswordWithResetToken = async (resetToken, newPassword) => {
+    if (typeof resetToken !== "string" || typeof newPassword !== "string" || newPassword.length < 8) {
+        return { message: "Invalid request", data: { success: false } };
+    }
+
     try{
-        const user = await User.findOne({email})
+        const results = await redis.multi().get(resetKey(resetToken)).del(resetKey(resetToken)).exec();
+        const [getErr, userId] = results?.[0] ?? [];
+        if (getErr) throw getErr;
+        if(!userId){
+            return {
+                message: 'Reset link expired or already used',
+                data: {
+                    success: false
+                }
+            }
+        }
+        const user = await User.findById(userId);
         if (!user) {
             return {
-                message: 'User not exist',
+                message: 'Reset link expired or already used',
                 data: {
                     success: false
                 }
             }
         }
 
-        if(!user.allowedForPasswordChanging){
-            return {
-                message: 'Password changing not allowed',
-                data: {
-                    success: false,
-                }
-            }
-        }
-
-        const newHashedPassword = await auth.crypto.hash(password);
-        user.password = newHashedPassword;
+        user.password = await auth.crypto.hash(newPassword);
+        user.otpCodeForPasswordChanging = undefined;
         await user.save();
         return {
             message: 'Password successfully changed',
@@ -318,6 +334,12 @@ export const updatePasswordByEmail = async (email, password) => {
         }
     }catch(err){
         console.log("Error occured on updatePasswordByEmail", err);
+        return { 
+            message: "Error occurred while changing password", 
+            data: { 
+                success: false 
+            } 
+        };
     }
 }
 

@@ -29,10 +29,10 @@ const UserSchema = new mongoose.Schema({
         required: false,
         // default: 0,
     },
-    allowedForPasswordChanging: {
-        type: Boolean,
-        default: false,
-    },
+    // allowedForPasswordChanging: {
+    //     type: Boolean,
+    //     default: false,
+    // },
     provider: {
         type: String,
         enum: ['local', 'google'],
