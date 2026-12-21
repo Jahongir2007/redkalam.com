@@ -275,7 +275,7 @@ export const verifyUserByOtpCodeForPasswordChanging = async (email, otpCode) => 
         await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
 
         // user.allowedForPasswordChanging = true;
-        await user.save();
+        // await user.save();
 
         return {
             message: 'Successfully verified',
