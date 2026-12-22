@@ -913,8 +913,17 @@ export const getUserEssay = async (req, res, next) => {
 export const getEssayFeedbackById = async (req, res, next) => {
     try{
         const {id} = req.params;
-        const getEssayFeedback = await getEssayFeedbackByIdFromDb(id);
+        const {userId} = req.user;
+        const getEssayFeedback = await getEssayFeedbackByIdFromDb(userId, id);
 
+        if(!getEssayFeedback?.data?.success){
+            return res.status(404).json({
+                message: "Essay not found",
+                data: {
+                    success: false
+                }
+            });
+        }
         return res.json(getEssayFeedback);
     }catch(err){
         next(err);
@@ -945,13 +954,22 @@ export const getLeaderBoard = async (req, res, next) => {
 export const getEssayFeedbackPDFFile = async (req, res, next) => {
     try{
         const {id} = req.params;
-        const pdfBuffer = await getEssayFeedbackFromDbForPDFFile(id);
+        const {userId} = req.user;
+        const pdfBuffer = await getEssayFeedbackFromDbForPDFFile(userId, id);
 
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", `attachment; filename=essay-report-${new Date().toISOString().split('T')[0]}.pdf`);
 
         console.log(pdfBuffer);
         console.log(pdfBuffer?.length);
+        if(!Buffer.isBuffer(pdfBuffer)){
+            return res.status(404).json({
+                message: "Essay feedback not found",
+                data: {
+                    success: false
+                }
+            });
+        }
         res.send(pdfBuffer);
     }catch (err){
         next(err);
@@ -1202,8 +1220,16 @@ export const searchListeningTests = async (req, res, next) => {
 export const userSolvedReadingTestFeedback = async (req, res, next) => {
     try{
         const {id} = req.params;
-
-        const readingTestFeedback = await getUserSolvedReadingTestFeedbackFromDB(id);
+        const {userId} = req.user;
+        const readingTestFeedback = await getUserSolvedReadingTestFeedbackFromDB(userId, id);
+        if(!readingTestFeedback?.data?.success){
+            return res.status(404).json({
+                message: "Reading test not found",
+                data: {
+                    success: false
+                }
+            });
+        }
         return res.json(readingTestFeedback);
     }catch(err){
         next(err);
@@ -1213,8 +1239,17 @@ export const userSolvedReadingTestFeedback = async (req, res, next) => {
 export const userSolvedListeningTestFeedback = async (req, res, next) => {
     try{
         const {id} = req.params;
+        const {userId} = req.user;
 
-        const listeningTestFeedback = await getUserSolvedListeningTestFeedbackFromDB(id);
+        const listeningTestFeedback = await getUserSolvedListeningTestFeedbackFromDB(userId, id);
+        if(!listeningTestFeedback?.data?.success){
+            return res.status(404).json({
+                message: "Listening test feedback not found",
+                data: {
+                    success: false
+                }
+            });
+        }
         return res.json(listeningTestFeedback);
     }catch(err){
         next(err);
