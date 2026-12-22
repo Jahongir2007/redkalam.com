@@ -170,9 +170,12 @@ export const getUserEssayAndFeedbackById = async (userId, limit, page) => {
     }
 }
 
-export const getEssayFeedbackByIdFromDb = async (essayId) => {
+export const getEssayFeedbackByIdFromDb = async (userId, essayId) => {
     try {
-        const essayAndEssayFeedback = await Essay.findById(essayId).lean();
+        const essayAndEssayFeedback = await Essay.findOne({
+            _id: essayId,
+            userId
+        }).lean();
 
         if (!essayAndEssayFeedback) {
             return {
@@ -264,9 +267,12 @@ export const getLeaderBoardFromDb = async () => {
     }
 }
 
-export const getEssayFeedbackFromDbForPDFFile = async (essayId) => {
+export const getEssayFeedbackFromDbForPDFFile = async (userId, essayId) => {
     try {
-        const essayFeedback = await Essay.findById(essayId).lean();
+        const essayFeedback = await Essay.findOne({
+            _id: essayId,
+            userId
+        }).lean();
 
         if (!essayFeedback) {
             return {
@@ -962,10 +968,13 @@ export const searchListeningTestFromDB = async (searchQuery, limit, page) => {
     }
 }
 
-export const getUserSolvedReadingTestFeedbackFromDB = async (testId) => {
+export const getUserSolvedReadingTestFeedbackFromDB = async (userId, testId) => {
     try{
         const readingTestFeedback = await ReadingTestResult
-        .findById(testId)
+        .findOne({
+            _id: testId,
+            user: userId
+        })
         .populate("readingTest")
         .lean();
 
@@ -996,10 +1005,13 @@ export const getUserSolvedReadingTestFeedbackFromDB = async (testId) => {
     }
 }
 
-export const getUserSolvedListeningTestFeedbackFromDB = async (testId) => {
+export const getUserSolvedListeningTestFeedbackFromDB = async (userId, testId) => {
     try{
         const listeningTestFeedback = await ListeningTestResult
-        .findById(testId)
+        .findOne({
+            _id: testId,
+            user: userId
+        })
         .populate("listeningTest")
         .lean();
 

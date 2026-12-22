@@ -913,7 +913,8 @@ export const getUserEssay = async (req, res, next) => {
 export const getEssayFeedbackById = async (req, res, next) => {
     try{
         const {id} = req.params;
-        const getEssayFeedback = await getEssayFeedbackByIdFromDb(id);
+        const {userId} = req.user;
+        const getEssayFeedback = await getEssayFeedbackByIdFromDb(userId, id);
 
         return res.json(getEssayFeedback);
     }catch(err){
@@ -945,7 +946,8 @@ export const getLeaderBoard = async (req, res, next) => {
 export const getEssayFeedbackPDFFile = async (req, res, next) => {
     try{
         const {id} = req.params;
-        const pdfBuffer = await getEssayFeedbackFromDbForPDFFile(id);
+        const {userId} = req.user;
+        const pdfBuffer = await getEssayFeedbackFromDbForPDFFile(userId, id);
 
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", `attachment; filename=essay-report-${new Date().toISOString().split('T')[0]}.pdf`);
@@ -1202,7 +1204,7 @@ export const searchListeningTests = async (req, res, next) => {
 export const userSolvedReadingTestFeedback = async (req, res, next) => {
     try{
         const {id} = req.params;
-
+        const {userId} = req.user;
         const readingTestFeedback = await getUserSolvedReadingTestFeedbackFromDB(id);
         return res.json(readingTestFeedback);
     }catch(err){
@@ -1213,8 +1215,9 @@ export const userSolvedReadingTestFeedback = async (req, res, next) => {
 export const userSolvedListeningTestFeedback = async (req, res, next) => {
     try{
         const {id} = req.params;
+        const {userId} = req.user;
 
-        const listeningTestFeedback = await getUserSolvedListeningTestFeedbackFromDB(id);
+        const listeningTestFeedback = await getUserSolvedListeningTestFeedbackFromDB(userId, id);
         return res.json(listeningTestFeedback);
     }catch(err){
         next(err);
