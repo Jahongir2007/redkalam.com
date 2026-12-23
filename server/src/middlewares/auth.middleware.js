@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { ADMIN_ROLES } from '../constants/adminroles.js';
 import { Admin } from '../models/admin.model.js';
+import { ROLE_PERMISSIONS } from '../constants/adminpremissions.js';
 
 export const authMiddleware = async (req, res, next) => {
     try{
@@ -60,13 +61,16 @@ export const adminAuthMiddleware = async (req, res, next) => {
         }
 
         const admin = await Admin.findOne({
-            _id: decodedAdminToken.adminId
+            _id: decodedAdminToken.adminId,
+            isDeleted: false,
+            isActive: true
         }).select({
             _id: 1,
             username: 1,
             email: 1,
             role: 1,
-            isActive: 1
+            isActive: 1,
+            isDeleted: 1
         }).lean();
 
         if(!admin || admin.isDeleted){

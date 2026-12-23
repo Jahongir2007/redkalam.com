@@ -50,7 +50,7 @@ export const registerNewAdminToDB = async (username, email, password, role) => {
 export const getAdminDataFromDB = async (email, password) => {
     try {
         const admin = await Admin.findOne({ email }).lean();
-        if (!admin || !admin.isActive) {
+        if (!admin || !admin.isActive || admin.isDeleted) {
             return {    
             message: "Admin not found",
             data: { success: false } 
@@ -1246,13 +1246,6 @@ export const createNewAdminOnDB = async (adminId, {username, email, password, ro
         if(!adminCreator){
             return {
                 message: "Admin not found",
-                data: {
-                    success: false
-                }
-            }
-        }else if(role === "admin" && admin.role === "admin"){
-            return {
-                message: "Admins can not add admins it can be done only Super Admin",
                 data: {
                     success: false
                 }
