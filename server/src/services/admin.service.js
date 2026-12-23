@@ -1151,6 +1151,7 @@ export const searchUsersFromDB = async (searchQuery, page, limit) => {
                 $options: "i"
             }
         })
+            .select("username email isBanned createdAt")
             .skip((page - 1) * limit)
             .limit(limit)
             .lean();
@@ -1468,6 +1469,7 @@ export const searchAdminsFromDB = async (searchQuery, page, limit) => {
         };
 
         const searchResult = await Admin.find(query)
+            .select("username email isBanned createdAt")
             .skip((page - 1) * limit)
             .limit(limit)
             .lean();
