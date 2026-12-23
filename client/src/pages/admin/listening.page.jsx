@@ -25,7 +25,7 @@ import useListeningTestPreviewStore from "../../stores/listeningpreview.store.js
 
 export default function ManageListeningTestsPage() {
     const isAdminAuth = useAdminAuth();
-    const canEditTests = adminCan("editTests");
+    const canEditTests = adminCan("tests:edit");
     const [tests, setTests] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(true);

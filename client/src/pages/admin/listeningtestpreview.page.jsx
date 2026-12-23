@@ -200,7 +200,7 @@ export default function PreviewListeningTestPage() {
           </button>
 
           {/* Edit Test Link */}
-          {adminCan("editTests") && (
+          {adminCan("tests:edit") && (
           <button 
             onClick={() => navigate(`/admin/listening/edit/${testData?.id || testData?._id}`)}
             className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-semibold text-xs transition-all shadow-md flex items-center gap-2"

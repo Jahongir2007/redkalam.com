@@ -333,7 +333,7 @@ export default function ManageAdminsPage() {
                             <span>Dashboard</span>
                         </Button>
 
-                        {adminCan("managePeople", selfDecodedAdminToken.role) && (
+                        {adminCan("people:manage") && (
                             <Button 
                                 onClick={() => handleAddNewAdmin()}
                                 className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-blue-500/20 hover:shadow-md transition-all rounded-xl px-4 py-2.5 font-medium text-sm"
@@ -436,7 +436,7 @@ export default function ManageAdminsPage() {
                                                 <div className="flex flex-row flex-nowrap items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0 overflow-x-auto">
                                                     {canDeleteAdmin(selfDecodedAdminToken, admin) && (
                                                         <>
-                                                            {adminCan("toggleAdmins", selfDecodedAdminToken.role) && (
+                                                            {adminCan("admins:toggle") && (
                                                             <Button 
                                                                 variant="outline"
                                                                 size="sm"

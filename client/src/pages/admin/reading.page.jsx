@@ -25,7 +25,7 @@ import useReadingTestPreviewStore from "../../stores/readingpreview.store.js";
 
 export default function ManageReadingTestsPage() {
     const isAdminAuth = useAdminAuth();
-    const canEditTests = adminCan("editTests");
+    const canEditTests = adminCan("tests:edit");
     const [tests, setTests] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(true);

@@ -111,7 +111,7 @@ export default function SuperAdminDashboardPage() {
     }
 
     useEffect(() => {
-        if (adminCan("managePeople")) fetchActivityLogs();
+        if (adminCan("people:manage")) fetchActivityLogs();
     }, []);
 
     // Logout Handler
@@ -196,7 +196,7 @@ export default function SuperAdminDashboardPage() {
             title: "User Accounts",
             description: "Monitor registered students, inspect submitted essays, and check user progression.",
             path: "/admin/users",
-            permission: "managePeople",
+            permission: "people:manage",
             icon: Users,
             badge: "Community",
             accentColor: "group-hover:border-blue-500/40"
@@ -205,7 +205,7 @@ export default function SuperAdminDashboardPage() {
             title: "Admin Access",
             description: "Assign roles, invite new staff members, and configure administrative privileges.",
             path: "/admin/admins",
-            permission: "managePeople",
+            permission: "people:manage",
             icon: ShieldCheck,
             badge: "Security",
             accentColor: "group-hover:border-purple-500/40"
@@ -214,7 +214,7 @@ export default function SuperAdminDashboardPage() {
             title: "Platform Analytics",
             description: "In-depth insights on user engagement, test completion rates, and system performance.",
             path: "/admin/analytics",
-            permission: "managePeople",
+            permission: "people:manage",
             icon: BarChart3,
             badge: "Insights",
             accentColor: "group-hover:border-sky-500/40"
@@ -223,7 +223,7 @@ export default function SuperAdminDashboardPage() {
             title: "Activity Logs",
             description: "Review audit trails, admin modifications, test updates, and real-time operations.",
             path: "/admin/logs",
-            permission: "managePeople",
+            permission: "people:manage",
             icon: History,
             badge: "Audit Trail",
             accentColor: "group-hover:border-slate-400/40"
@@ -343,7 +343,7 @@ export default function SuperAdminDashboardPage() {
                 </section>
 
                 {/* Quick Actions Callout */}
-                {adminCan("editTests") && (
+                {adminCan("tests:edit") && (
                 <section className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
                     {/* Background Glow */}
                     <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -444,7 +444,7 @@ export default function SuperAdminDashboardPage() {
                 </section>
 
                 {/* Audit & Logs Preview */}
-                {adminCan("managePeople") && (
+                {adminCan("people:manage") && (
                 <section className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
