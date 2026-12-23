@@ -3,6 +3,20 @@ import { ADMIN_ROLES } from '../constants/adminroles.js';
 import { Admin } from '../models/admin.model.js';
 import { ROLE_PERMISSIONS } from '../constants/adminpremissions.js';
 
+const notAuthorized = (res, message = "Not authorized") =>
+    res.status(401).json({
+        message,
+        data: {
+            success: false,
+        }
+    });
+
+// jwt.verify() throws JsonWebTokenError for a malformed, unsigned or forged token, and its
+// subclasses TokenExpiredError and NotBeforeError for a token outside its validity window.
+// Those mean "sign in again" (401), not a server failure (500).
+const tokenErrorMessage = (err) =>
+    err instanceof jwt.TokenExpiredError ? "Your session has expired. Please log in again" : "Not authorized";
+
 export const authMiddleware = async (req, res, next) => {
     try{
         const authHeader = req.headers.authorization;
@@ -19,9 +33,17 @@ export const authMiddleware = async (req, res, next) => {
         const userToken = authHeader.split(' ')[1];
         const decodedUserToken = jwt.verify(userToken, process.env.JWT_SECRET);
 
+        // Admin tokens are signed with the same secret but carry adminId, not userId
+        if (!decodedUserToken.userId) {
+            return notAuthorized(res);
+        }
+
         req.user = decodedUserToken;
         next();
     }catch(err){
+        if (err instanceof jwt.JsonWebTokenError) {
+            return notAuthorized(res, tokenErrorMessage(err));
+        }
         next(err);
     }
 }
@@ -52,12 +74,7 @@ export const adminAuthMiddleware = async (req, res, next) => {
         // }
 
         if (!Object.values(ADMIN_ROLES).includes(decodedAdminToken.role)) {
-            return res.status(400).json({
-                message: "Invalid admin role",
-                data: {
-                    success: false
-                }
-            });
+            return notAuthorized(res);
         }
 
         const admin = await Admin.findOne({
@@ -93,6 +110,9 @@ export const adminAuthMiddleware = async (req, res, next) => {
         req.admin = { ...decodedAdminToken, role: admin.role, permissions: ROLE_PERMISSIONS[admin.role] ?? [] };
         next();
     }catch(err){
+        if (err instanceof jwt.JsonWebTokenError) {
+            return notAuthorized(res, tokenErrorMessage(err));
+        }
         next(err);
     }
 }
