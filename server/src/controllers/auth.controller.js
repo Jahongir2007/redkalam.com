@@ -14,6 +14,7 @@ import {
 import jwt from 'jsonwebtoken';
 import AuthVerify from "auth-verify";
 import {google} from "../../index.js"
+import { User } from '../models/user.model.js';
 
 const auth = new AuthVerify({});
 
@@ -151,8 +152,20 @@ export const resetPassword = async (req, res, next) => {
 
 export const refreshUserToken  = async (req, res, next) => {
     try{
-        const {userId, username, email} = req.user;
-        const userToken = jwt.sign({userId: userId, username, email}, process.env.JWT_SECRET, {
+        const {userId} = req.user;
+        const user = await User.findById(userId)
+            .select("username email isBanned isDeleted");
+
+        if(!user || user.isDeleted){
+            return res.status(401).json({
+                message: "Unauthorized",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        const userToken = jwt.sign({userId: userId, username: user.username, email: user.email}, process.env.JWT_SECRET, {
             expiresIn: "20d"
         });
 
