@@ -18,6 +18,7 @@ import { useAdminAuth } from "../../hooks/auth.hook.jsx";
 import DashboardSkeleton from "../../components/ui/dashboard.skeleton.jsx";
 import { serverHost } from "../../config/serverhost.jsx";
 import Swal from "sweetalert2";
+import PassageBody from "../../components/ui/passage.body.jsx";
 
 export default function EditReadingTestWorkspace() {
     const isAdminAuth = useAdminAuth();
@@ -417,12 +418,12 @@ export default function EditReadingTestWorkspace() {
                         </div>
 
                         <div className="flex-1 flex flex-col min-h-0 space-y-1">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Text Content (HTML tags accepted)</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Text Content (plain text, leave a blank line between paragraphs)</label>
                             <textarea 
                                 value={currentPassage.text}
                                 onChange={(e) => updatePassageText(activePassageIdx, e.target.value)}
                                 className="w-full flex-1 p-4 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-serif text-base leading-relaxed resize-none bg-gray-50/20"
-                                placeholder="Paste clean passage markup or body text here..."
+                                placeholder="Paste the passage text here. Leave a blank line between paragraphs."
                             />
                         </div>
                     </div>
@@ -586,10 +587,9 @@ export default function EditReadingTestWorkspace() {
                             <h2 className="text-3xl font-serif font-bold mt-4 mb-6 text-gray-900 border-b pb-3">
                                 {passages[activePassageIdx]?.title || "Untitled Passage"}
                             </h2>
-                            <div 
-                                className="font-serif text-lg text-gray-800 leading-relaxed space-y-4"
-                                dangerouslySetInnerHTML={{ __html: passages[activePassageIdx]?.text || "<p class='text-gray-400 italic'>No passage body text written yet.</p>" }}
-                            />
+                            <div className="font-serif text-lg text-gray-800 leading-relaxed space-y-4">
+                                <PassageBody text={passages[activePassageIdx]?.text} emptyText="No passage body text written yet." />
+                            </div>
                         </div>
 
                         {/* Student View: Interactive Question Sheet */}
