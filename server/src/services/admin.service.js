@@ -1469,7 +1469,7 @@ export const searchAdminsFromDB = async (searchQuery, page, limit) => {
         };
 
         const searchResult = await Admin.find(query)
-            .select("username email isBanned createdAt")
+            .select("username email role isActive createdAt")
             .skip((page - 1) * limit)
             .limit(limit)
             .lean();
