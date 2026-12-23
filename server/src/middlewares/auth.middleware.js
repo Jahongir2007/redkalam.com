@@ -35,11 +35,16 @@ export const authMiddleware = async (req, res, next) => {
         const userToken = authHeader.split(' ')[1];
         const decodedUserToken = jwt.verify(userToken, process.env.JWT_SECRET);
 
+        // Admin tokens are signed with the same secret but carry adminId, not userId
+        if (!decodedUserToken.userId) {
+            return notAuthorized(res);
+        }
+
         const cacheKey = `auth:user:${decodedUserToken.userId}`;
         const cacheData = await redis.get(cacheKey);
         let user = cacheData ? JSON.parse(cacheData) : null;
         if(!user){
-            user = await User.findById(decodedUserToken.adminId).select("isBanned").lean();
+            user = await User.findById(decodedUserToken.userId).select("isBanned").lean();
             
             if(!user){
                 return res.status(401).json({
@@ -61,10 +66,6 @@ export const authMiddleware = async (req, res, next) => {
                     success: false
                 }
             });
-        }
-        // Admin tokens are signed with the same secret but carry adminId, not userId
-        if (!decodedUserToken.userId) {
-            return notAuthorized(res);
         }
 
         req.user = decodedUserToken;
