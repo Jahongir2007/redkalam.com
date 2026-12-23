@@ -22,6 +22,14 @@ import { useState, useEffect, useRef } from "react";
 import { serverHost } from "../../config/serverhost.jsx";
 import Swal from "sweetalert2";
 
+// SweetAlert2 renders title and html as HTML: escape every value interpolated into them.
+const escapeHtml = (value) => String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 export default function ManageActivityLogs() {
     const isAdminAuth = useAdminAuth();
     const [logs, setLogs] = useState([]);
@@ -203,46 +211,46 @@ export default function ManageActivityLogs() {
                 <div class="text-left space-y-3 pt-2 text-sm text-slate-600 font-sans">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block mb-0.5">Action Executed</span>
-                        <p class="font-medium text-slate-800 text-base">${formattedAction}</p>
-                        <span class="text-xs font-mono text-slate-400">Raw Key: ${log.action || "N/A"}</span>
+                        <p class="font-medium text-slate-800 text-base">${escapeHtml(formattedAction)}</p>
+                        <span class="text-xs font-mono text-slate-400">Raw Key: ${escapeHtml(log.action || "N/A")}</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
                         <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                             <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Role</span>
                             <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-                                ${log.role || "N/A"}
+                                ${escapeHtml(log.role || "N/A")}
                             </span>
                         </div>
                         <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                             <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Resource Type</span>
-                            <p class="font-medium text-slate-800 mt-1">${log.resourceType || "N/A"}</p>
+                            <p class="font-medium text-slate-800 mt-1">${escapeHtml(log.resourceType || "N/A")}</p>
                         </div>
                     </div>
 
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1.5">
                         <div class="flex justify-between items-center text-xs">
                             <span class="text-slate-400 font-semibold">LOG ID:</span>
-                            <span class="font-mono text-slate-700">${log._id || log.id || "N/A"}</span>
+                            <span class="font-mono text-slate-700">${escapeHtml(log._id || log.id || "N/A")}</span>
                         </div>
                         <div class="flex justify-between items-center text-xs">
                             <span class="text-slate-400 font-semibold">ADMIN ID:</span>
-                            <span class="font-mono text-slate-700">${log.admin || "N/A"}</span>
+                            <span class="font-mono text-slate-700">${escapeHtml(log.admin || "N/A")}</span>
                         </div>
                         <div class="flex justify-between items-center text-xs">
                             <span class="text-slate-400 font-semibold">RESOURCE ID:</span>
-                            <span class="font-mono text-slate-700">${log.resourceId || "N/A"}</span>
+                            <span class="font-mono text-slate-700">${escapeHtml(log.resourceId || "N/A")}</span>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 text-xs text-slate-500 pt-1">
                         <div>
                             <span class="block text-slate-400">Created At:</span>
-                            <span class="font-medium text-slate-700">${createdAtDate}</span>
+                            <span class="font-medium text-slate-700">${escapeHtml(createdAtDate)}</span>
                         </div>
                         <div>
                             <span class="block text-slate-400">Updated At:</span>
-                            <span class="font-medium text-slate-700">${updatedAtDate}</span>
+                            <span class="font-medium text-slate-700">${escapeHtml(updatedAtDate)}</span>
                         </div>
                     </div>
                 </div>
