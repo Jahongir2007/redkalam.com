@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { ADMIN_ROLES } from '../constants/adminroles.js';
+import { Admin } from '../models/admin.model.js';
 
 export const authMiddleware = async (req, res, next) => {
     try{
@@ -58,7 +59,35 @@ export const adminAuthMiddleware = async (req, res, next) => {
             });
         }
 
-        req.admin = decodedAdminToken;
+        const admin = await Admin.findOne({
+            _id: decodedAdminToken.adminId
+        }).select({
+            _id: 1,
+            username: 1,
+            email: 1,
+            role: 1,
+            isActive: 1
+        }).lean();
+
+        if(!admin || admin.isDeleted){
+            return res.status(401).json({
+                message: "Not authorized",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        if (!admin.isActive){
+            return res.status(403).json({ 
+                message: "Your admin account is inactive", 
+                data: { 
+                    success: false 
+                } 
+            });
+        }
+
+        req.admin = { ...decodedAdminToken, role: admin.role, permissions: ROLE_PERMISSIONS[admin.role] ?? [] };
         next();
     }catch(err){
         next(err);

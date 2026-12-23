@@ -9,6 +9,7 @@ import jwt from 'jsonwebtoken';
 import { redisConnection } from '../../src/config/redis.js';
 import { getUserMetrics, getDateRange, getAverageSessionDuration, getTestCompletionRate, getAverageIELTSBandScores } from '../helpers/analyticsevent.helper.js';
 import metricsService from './metrics.service.js';
+import { ROLE_PERMISSIONS } from '../constants/adminpremissions.js';
 
 const auth = new AuthVerify();
 const redis = redisConnection;
@@ -48,8 +49,8 @@ export const registerNewAdminToDB = async (username, email, password, role) => {
 
 export const getAdminDataFromDB = async (email, password) => {
     try {
-        const admin = await Admin.findOne({ email });
-        if (!admin) {
+        const admin = await Admin.findOne({ email }).lean();
+        if (!admin || !admin.isActive) {
             return {    
             message: "Admin not found",
             data: { success: false } 
@@ -64,7 +65,7 @@ export const getAdminDataFromDB = async (email, password) => {
             };
         }
 
-        const adminToken = jwt.sign({ adminId: admin._id, username: admin.username, email: admin.email, role: admin.role, isActive: admin.isActive }, process.env.JWT_SECRET, { expiresIn: "20d" });
+        const adminToken = jwt.sign({ adminId: admin._id, username: admin.username, email: admin.email, role: admin.role, permissions: ROLE_PERMISSIONS[admin.role], isActive: admin.isActive }, process.env.JWT_SECRET, { expiresIn: "20d" });
         return { 
             message: "Admin successfully logged in", 
             data: {

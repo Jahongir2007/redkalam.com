@@ -1,15 +1,15 @@
-import {registerNewAdminToDB,
-     getAdminDataFromDB, 
-     getAdminDashboardData, 
-     saveDraftReadingTestToDB, 
-     getReadingTestsFromDB, 
-     searchReadingTestFromDB, 
-     updateReadingTestByIdOnDB, 
-     getUpdatingReadingTestByIdOnDB, 
-     publishReadingTestToDB, 
-     publishUpdatedReadingTestOnDB, 
-     saveDraftListeningTestToDB, 
-     getListeningTestsFromDB,
+import {
+    getAdminDataFromDB, 
+    getAdminDashboardData, 
+    saveDraftReadingTestToDB, 
+    getReadingTestsFromDB, 
+    searchReadingTestFromDB, 
+    updateReadingTestByIdOnDB, 
+    getUpdatingReadingTestByIdOnDB, 
+    publishReadingTestToDB, 
+    publishUpdatedReadingTestOnDB, 
+    saveDraftListeningTestToDB, 
+    getListeningTestsFromDB,
     searchListeningTestFromDB,
     publishListeningTestToDB,
     publishUpdatedListeningTestOnDB,
@@ -32,6 +32,7 @@ import {registerNewAdminToDB,
     getListeningTestPreviewFromDB
     } from '../services/admin.service.js';
 import { ADMIN_ROLES } from '../constants/adminroles.js';
+import { ADMIN_CREATE } from '../constants/admincreate.js';
 
 // export const registerAdmin = async (req, res, next) => {
 //     try{
@@ -752,6 +753,7 @@ export const getAdminStats = async (req, res, next) => {
 export const createNewAdmin = async (req, res, next) => {
     try{
         const {adminId} = req.admin;
+        const creatorRole = req.admin.role;
         const {username, email, password, role, cachePage, cacheLimit} = req.body;
 
         function isEmpty(value) {
@@ -767,6 +769,24 @@ export const createNewAdmin = async (req, res, next) => {
         if (!Object.values(ADMIN_ROLES).includes(role)) {
             return res.status(400).json({
                 message: "Invalid admin role",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        if(!ADMIN_CREATE[creatorRole]){
+            return res.status(403).json({
+                message: "You can't create new admin",
+                data: {
+                    success: false
+                }
+            });
+        }
+
+        if(!ADMIN_CREATE[creatorRole].includes(role)){
+            return res.status(403).json({
+                message: "You are not allowed to create new admin",
                 data: {
                     success: false
                 }

@@ -36,8 +36,7 @@ import {getAdminDashboard,
     getListeningTestPreview
 } from "../controllers/admin.controller.js";
 import {
-    checkAdminActive,
-    requireRole
+    requirePermission
 } from "../middlewares/admin.middleware.js"
 
 const router = express.Router();
@@ -50,29 +49,29 @@ router.post('/reading/tests/save', adminAuthMiddleware, saveReadingTest);
 router.get('/reading/tests', adminAuthMiddleware, getReadingTests);
 router.get('/reading/tests/search', adminAuthMiddleware, searchReadingTests);
 router.post('/reading/tests/edit/:id', adminAuthMiddleware, getUpdatingReadingTest);
-router.post('/reading/test/edit/save/draft/:id', adminAuthMiddleware, requireRole, checkAdminActive, updateReadingTest);
-router.post('/reading/tests/publish', adminAuthMiddleware, requireRole, checkAdminActive, publishReadingTest);
-router.post('/reading/test/edit/publish/:id', adminAuthMiddleware, requireRole, checkAdminActive, publishEditedReadingTest);
-router.post('/listening/tests/save', adminAuthMiddleware, requireRole, checkAdminActive, saveDraftListeningTest);
+router.post('/reading/test/edit/save/draft/:id', adminAuthMiddleware, requirePermission("tests:edit"), updateReadingTest);
+router.post('/reading/tests/publish', adminAuthMiddleware, requirePermission("tests:edit"), publishReadingTest);
+router.post('/reading/test/edit/publish/:id', adminAuthMiddleware, requirePermission("tests:edit"), publishEditedReadingTest);
+router.post('/listening/tests/save', adminAuthMiddleware, requirePermission("tests:edit"), saveDraftListeningTest);
 router.get('/listening/tests', adminAuthMiddleware, getListeningTests);
 router.get('/listening/tests/search', adminAuthMiddleware, searchListeningTests);
-router.post('/listening/tests/publish', adminAuthMiddleware, requireRole, checkAdminActive, publishListeningTest);
-router.post('/listening/test/edit/publish/:id', adminAuthMiddleware, requireRole, checkAdminActive, publishEditedListeningTest);
-router.post('/listening/test/edit/save/draft/:id', adminAuthMiddleware, requireRole, checkAdminActive, saveEditedListeningTestDraft);
-router.post('/listening/tests/edit/:id', adminAuthMiddleware, requireRole, checkAdminActive, getUpdatingListeningTest);
-router.delete('/reading/tests/:id', adminAuthMiddleware, requireRole, checkAdminActive, deleteReadingTest);
-router.delete('/listening/tests/:id', adminAuthMiddleware, requireRole, checkAdminActive, deleteListeningTest);
-router.get('/users', adminAuthMiddleware, requireRole, checkAdminActive, getUserStats);
-router.patch('/users/:id/status', adminAuthMiddleware, requireRole, checkAdminActive, toggleUserStatus);
-router.get('/users/search', adminAuthMiddleware, requireRole, checkAdminActive, searchUsers);
-router.get('/admins', adminAuthMiddleware, requireRole, checkAdminActive, getAdminStats);
-router.post('/admins', adminAuthMiddleware, requireRole, checkAdminActive, createNewAdmin);
-router.patch('/admin/activation/:id', adminAuthMiddleware, requireRole, checkAdminActive, toggleInactivationAdmin);
-router.delete('/admin/:id', adminAuthMiddleware, requireRole, checkAdminActive, softDeleteAdmin);
-router.get('/admins/search', adminAuthMiddleware, requireRole, checkAdminActive, searchAdmins);
-router.get('/analytics', adminAuthMiddleware, requireRole, checkAdminActive, getAnalyticsStats);
-router.get('/logs', adminAuthMiddleware, requireRole, checkAdminActive, getActivityLogs);
-router.get('/logs/search', adminAuthMiddleware, requireRole, checkAdminActive, searchActivityLogs);
+router.post('/listening/tests/publish', adminAuthMiddleware, requirePermission("tests:edit"), publishListeningTest);
+router.post('/listening/test/edit/publish/:id', adminAuthMiddleware, requirePermission("tests:edit"), publishEditedListeningTest);
+router.post('/listening/test/edit/save/draft/:id', adminAuthMiddleware, requirePermission("tests:edit"), saveEditedListeningTestDraft);
+router.post('/listening/tests/edit/:id', adminAuthMiddleware, requirePermission("tests:edit"), getUpdatingListeningTest);
+router.delete('/reading/tests/:id', adminAuthMiddleware, requirePermission("tests:edit"), deleteReadingTest);
+router.delete('/listening/tests/:id', adminAuthMiddleware, requirePermission("tests:edit"), deleteListeningTest);
+router.get('/users', adminAuthMiddleware, requirePermission("people:manage"), getUserStats);
+router.patch('/users/:id/status', adminAuthMiddleware, requirePermission("people:manage"), toggleUserStatus);
+router.get('/users/search', adminAuthMiddleware, requirePermission("people:manage"), searchUsers);
+router.get('/admins', adminAuthMiddleware, requirePermission("admins:toggle"), getAdminStats);
+router.post('/admins', adminAuthMiddleware, requirePermission("admins:toggle"), createNewAdmin);
+router.patch('/admin/activation/:id', adminAuthMiddleware, requirePermission("admins:toggle"), toggleInactivationAdmin);
+router.delete('/admin/:id', adminAuthMiddleware, requirePermission("admins:toggle"), softDeleteAdmin);
+router.get('/admins/search', adminAuthMiddleware, requirePermission("admins:toggle"), searchAdmins);
+router.get('/analytics', adminAuthMiddleware, requirePermission("admins:toggle"), getAnalyticsStats);
+router.get('/logs', adminAuthMiddleware, requirePermission("admins:toggle"), getActivityLogs);
+router.get('/logs/search', adminAuthMiddleware, requirePermission("admins:toggle"), searchActivityLogs);
 router.get('/reading/test/preview/:id', adminAuthMiddleware, getReadingTestPreview);
 router.get('/listening/test/preview/:id', adminAuthMiddleware, getListeningTestPreview);
 
