@@ -45,7 +45,7 @@ router.get('/dashboard', adminAuthMiddleware, getAdminDashboard);
 // router.post('/register', registerAdmin);
 router.post('/login', loginAdmin);
 router.post('/token/refresh', adminAuthMiddleware, refreshAdminToken);
-router.post('/reading/tests/save', adminAuthMiddleware, requirePermission("tests:admin"), saveReadingTest);
+router.post('/reading/tests/save', adminAuthMiddleware, requirePermission("tests:edit"), saveReadingTest);
 router.get('/reading/tests', adminAuthMiddleware, getReadingTests);
 router.get('/reading/tests/search', adminAuthMiddleware, searchReadingTests);
 router.post('/reading/tests/edit/:id', adminAuthMiddleware, getUpdatingReadingTest);

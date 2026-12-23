@@ -63,7 +63,6 @@ export const adminAuthMiddleware = async (req, res, next) => {
         const admin = await Admin.findOne({
             _id: decodedAdminToken.adminId,
             isDeleted: false,
-            isActive: true
         }).select({
             _id: 1,
             username: 1,
