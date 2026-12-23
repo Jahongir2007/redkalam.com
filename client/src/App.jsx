@@ -44,6 +44,7 @@ import ManagePlatformAnalyticsPage from "./pages/admin/analytics.page.jsx";
 import ManageLogsPage from "./pages/admin/logs.page.jsx";
 import PreviewReadingTest from "./pages/admin/readingtestpreview.page.jsx";
 import PreviewListeningTest from "./pages/admin/listeningtestpreview.page.jsx";
+import { requireAdminPermission } from "./components/ui/admin.guard.jsx";
 
 const routes = {
     "/": LandingPage,
@@ -68,12 +69,12 @@ const routes = {
     "/admin/login": AdminLoginPage,
     "/admin": SuperAdminDashboardPage,
     "/admin/reading": ManageReadingTestsPage,
-    "/admin/reading/create/test": CreateReadingTestPage,
-    "/admin/reading/edit": EditReadingTestPage,
+    "/admin/reading/create/test": requireAdminPermission(CreateReadingTestPage, "editTests"),
+    "/admin/reading/edit": requireAdminPermission(EditReadingTestPage, "editTests"),
     "/admin/logout": AdminLogoutPage,
-    "/admin/listening/create/test": CreateListeningTestWorkspace,
+    "/admin/listening/create/test": requireAdminPermission(CreateListeningTestWorkspace, "editTests"),
     "/admin/listening": ManageListeningTestsPage,
-    "/admin/listening/edit": EditListeningTestPage,
+    "/admin/listening/edit": requireAdminPermission(EditListeningTestPage, "editTests"),
     "/user/reading": getReadingTestsPage,
     "/user/reading/test/solve": ReadingTestPage,
     "/user/reading/solved": UserSolvedReadingTestsPage,
@@ -82,13 +83,13 @@ const routes = {
     "/user/listening/solved": UserSolvedListeningTestsPage,
     "/user/reading/feedback": UserSolvedReadingTestFeedbackPage,
     "/user/listening/feedback": UserSolvedListeningTestFeedbackPage,
-    "/admin/users": ManageUsersPage,
+    "/admin/users": requireAdminPermission(ManageUsersPage, "managePeople"),
     "/banned": BannedUserDashboard,
-    "/admin/admins": ManageAdminsPage,
-    "/admin/admin/create": AddNewAdminPage,
+    "/admin/admins": requireAdminPermission(ManageAdminsPage, "managePeople"),
+    "/admin/admin/create": requireAdminPermission(AddNewAdminPage, "managePeople"),
     "/inactivated": InactivatedAdminPage,
-    "/admin/analytics": ManagePlatformAnalyticsPage,
-    "/admin/logs": ManageLogsPage,
+    "/admin/analytics": requireAdminPermission(ManagePlatformAnalyticsPage, "managePeople"),
+    "/admin/logs": requireAdminPermission(ManageLogsPage, "managePeople"),
     "/admin/reading/preview": PreviewReadingTest,
     "/admin/listening/preview": PreviewListeningTest,
 };

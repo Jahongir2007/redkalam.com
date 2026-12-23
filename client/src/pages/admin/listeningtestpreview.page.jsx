@@ -14,6 +14,7 @@ import {
 import { serverHost } from '../../config/serverhost';
 import DashboardSkeleton from '../../components/ui/dashboard.skeleton';
 import { navigate } from '../../Router';
+import { adminCan } from '../../config/adminroles.js';
 import useListeningTestPreviewStore from '../../stores/listeningpreview.store';
 
 export default function PreviewListeningTestPage() {
@@ -199,12 +200,14 @@ export default function PreviewListeningTestPage() {
           </button>
 
           {/* Edit Test Link */}
+          {adminCan("editTests") && (
           <button 
             onClick={() => navigate(`/admin/listening/edit/${testData?.id || testData?._id}`)}
             className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-semibold text-xs transition-all shadow-md flex items-center gap-2"
           >
             <Edit3 className="w-4 h-4" /> Edit Test
           </button>
+          )}
         </div>
       </header>
 

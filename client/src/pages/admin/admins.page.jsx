@@ -2,6 +2,7 @@ import { Card, CardContent } from "../../components/ui/card.jsx";
 import { Button } from "../../components/ui/button.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { navigate } from "../../Router.jsx";
+import { adminCan, canDeleteAdmin } from "../../config/adminroles.js";
 import { 
   ShieldCheck, 
   UserPlus, 
@@ -332,7 +333,7 @@ export default function ManageAdminsPage() {
                             <span>Dashboard</span>
                         </Button>
 
-                        {(selfDecodedAdminToken.role === "super_admin" || selfDecodedAdminToken.role === "admin") && (
+                        {adminCan("managePeople", selfDecodedAdminToken.role) && (
                             <Button 
                                 onClick={() => handleAddNewAdmin()}
                                 className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-blue-500/20 hover:shadow-md transition-all rounded-xl px-4 py-2.5 font-medium text-sm"
@@ -433,8 +434,9 @@ export default function ManageAdminsPage() {
 
                                                 {/* Actions forced into a single row */}
                                                 <div className="flex flex-row flex-nowrap items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0 overflow-x-auto">
-                                                    {selfDecodedAdminToken.adminId !== admin._id && admin.role !== "super_admin" && (selfDecodedAdminToken.role !== admin.role && selfDecodedAdminToken.role !== "content_manager" && selfDecodedAdminToken.role !== "reviewer") && (
+                                                    {canDeleteAdmin(selfDecodedAdminToken, admin) && (
                                                         <>
+                                                            {adminCan("toggleAdmins", selfDecodedAdminToken.role) && (
                                                             <Button 
                                                                 variant="outline"
                                                                 size="sm"
@@ -448,6 +450,7 @@ export default function ManageAdminsPage() {
                                                                 )}
                                                                 <span>{isActive ? "Inactivate" : "Activate" }</span>
                                                             </Button>
+                                                            )}
 
                                                             <Button 
                                                                 variant="outline"
