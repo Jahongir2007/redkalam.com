@@ -1085,22 +1085,13 @@ export const getUserStatsFromDB = async (adminId, limit, page) => {
 export const toggleUserStatusOnDB = async (adminId, userId, cacheLimit, cachePage) => {
     try{
         const [admin, user] = await Promise.all([
-            Admin.findById(adminId),
-            User.findById(userId)
+            Admin.findById(adminId).select("username"),
+            User.findById(userId).select("isBanned")
         ]);
 
         if(!admin){
             return {
                 message: "Admin not found",
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        if(admin.role !== "super_admin"){
-            return {
-                message: "This admin can't change the status of user",
                 data: {
                     success: false
                 }
@@ -1118,6 +1109,8 @@ export const toggleUserStatusOnDB = async (adminId, userId, cacheLimit, cachePag
 
         user.isBanned = !user.isBanned;
         await user.save();
+
+        await redis.del(`auth:user:${user._id}`);
 
         const cacheKey = `admin:users:page=${cachePage}:limit=${cacheLimit}`;
         await redis.del(cacheKey);
