@@ -2,6 +2,7 @@ import { Card, CardContent } from "../../components/ui/card.jsx";
 import { Button } from "../../components/ui/button.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { navigate } from "../../Router.jsx";
+import { adminCan } from "../../config/adminroles.js";
 import { 
   Volume2, 
   PlusCircle, 
@@ -24,6 +25,7 @@ import useListeningTestPreviewStore from "../../stores/listeningpreview.store.js
 
 export default function ManageListeningTestsPage() {
     const isAdminAuth = useAdminAuth();
+    const canEditTests = adminCan("tests:edit");
     const [tests, setTests] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(true);
@@ -280,6 +282,7 @@ export default function ManageListeningTestsPage() {
                             <span>Dashboard</span>
                         </Button>
 
+                        {canEditTests && (
                         <Button 
                             onClick={() => navigate("/admin/listening/create/test")}
                             className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-blue-500/20 hover:shadow-md transition-all rounded-xl px-4 py-2.5 font-medium text-sm"
@@ -287,6 +290,7 @@ export default function ManageListeningTestsPage() {
                             <PlusCircle className="w-4 h-4 shrink-0" /> 
                             <span>Create Listening Test</span>
                         </Button>
+                        )}
                     </motion.div>
                 </div>
             </header>
@@ -377,6 +381,7 @@ export default function ManageListeningTestsPage() {
 
                                                 {/* Actions forced into a single row */}
                                                 <div className="flex flex-row flex-nowrap items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0 overflow-x-auto">
+                                                    {canEditTests && (
                                                     <Button 
                                                         variant="outline"
                                                         size="sm"
@@ -386,6 +391,7 @@ export default function ManageListeningTestsPage() {
                                                         <Edit3 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                                                         <span>Edit</span>
                                                     </Button>
+                                                    )}
 
                                                     <Button 
                                                         variant="outline"
@@ -397,6 +403,7 @@ export default function ManageListeningTestsPage() {
                                                         <span>Preview</span>
                                                     </Button>
 
+                                                    {canEditTests && (
                                                     <Button 
                                                         variant="outline"
                                                         size="sm"
@@ -406,6 +413,7 @@ export default function ManageListeningTestsPage() {
                                                         <Trash2 className="w-3.5 h-3.5 shrink-0" />
                                                         <span>Delete</span>
                                                     </Button>
+                                                    )}
                                                 </div>
 
                                             </CardContent>

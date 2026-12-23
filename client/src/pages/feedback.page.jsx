@@ -9,6 +9,7 @@ import {Button} from "../components/ui/button.jsx";
 export default function FeedbackPage() {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [pdfError, setPdfError] = useState("");
 
     const params = new URLSearchParams(window.location.search);
     const essayId = params.get("id");
@@ -52,6 +53,7 @@ export default function FeedbackPage() {
     const { result, essay, topic } = data;
 
     const handlePDFFileDownload = async (essayId) => {
+        setPdfError("");
         try{
             const userToken = localStorage.getItem("userToken") ?? 'Unknown';
             const res = await fetch(`/api/user/essay/feedback/${essayId}/download/pdf`, {
@@ -66,8 +68,12 @@ export default function FeedbackPage() {
             // const text = await res.text();
             // console.log("Response of handlePDFFileDownload()", data);
             // console.log("Response of handlePDFFileDownload()", text);
+            // On an error the body is a JSON message, not a PDF: don't save it as a file
             if(!res.ok){
-                console.log("Essay feedback pdf download res data", res);
+                setPdfError(res.status === 404
+                    ? "This PDF isn't available."
+                    : "Couldn't download the PDF. Please try again.");
+                return;
             }
 
             const blob = await res.blob(); // ✅
@@ -86,6 +92,7 @@ export default function FeedbackPage() {
             window.URL.revokeObjectURL(url);
         }catch(err){
             console.error("Error occured on handlePDFFileDownload()",err);
+            setPdfError("Couldn't download the PDF. Please try again.");
         }
     }
 
@@ -160,6 +167,11 @@ export default function FeedbackPage() {
                         <span>Download PDF</span>
                     </Button>
                 </div>
+                {pdfError && (
+                    <p role="alert" className="text-sm text-red-600 text-right">
+                        {pdfError}
+                    </p>
+                )}
 
                 {/* BIG SCORE CARD */}
                 <Card className="mt-10 rounded-2xl shadow-sm">

@@ -2,6 +2,7 @@ import { Card, CardContent } from "../../components/ui/card.jsx";
 import { Button } from "../../components/ui/button.jsx";
 import { motion } from "framer-motion";
 import { navigate } from "../../Router.jsx";
+import { adminCan } from "../../config/adminroles.js";
 import { 
   BookOpen, 
   PlusCircle, 
@@ -24,6 +25,7 @@ import useReadingTestPreviewStore from "../../stores/readingpreview.store.js";
 
 export default function ManageReadingTestsPage() {
     const isAdminAuth = useAdminAuth();
+    const canEditTests = adminCan("tests:edit");
     const [tests, setTests] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(true);
@@ -294,6 +296,7 @@ export default function ManageReadingTestsPage() {
                         </p>
                     </div>
                     
+                    {canEditTests && (
                     <Button 
                         onClick={() => navigate("/admin/reading/create/test")}
                         className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 !text-white shadow-sm transition-all self-start md:self-auto shrink-0"
@@ -301,6 +304,7 @@ export default function ManageReadingTestsPage() {
                         <PlusCircle className="w-4 h-4 shrink-0" />
                         Create New Test
                     </Button>
+                    )}
                 </div>
             </section>
 
@@ -386,6 +390,7 @@ export default function ManageReadingTestsPage() {
 
                                         {/* Actions Bar */}
                                         <div className="flex items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0">
+                                            {canEditTests && (
                                             <Button 
                                                 variant="outline"
                                                 size="sm"
@@ -394,6 +399,7 @@ export default function ManageReadingTestsPage() {
                                             >
                                                 <Edit className="w-3.5 h-3.5 text-slate-500" /> Edit
                                             </Button>
+                                            )}
 
                                             <Button 
                                                 variant="outline"
@@ -404,6 +410,7 @@ export default function ManageReadingTestsPage() {
                                                 <Eye className="w-3.5 h-3.5 text-slate-500" /> Preview
                                             </Button>
 
+                                            {canEditTests && (
                                             <Button 
                                                 variant="outline"
                                                 size="sm"
@@ -412,6 +419,7 @@ export default function ManageReadingTestsPage() {
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" /> Delete
                                             </Button>
+                                            )}
                                         </div>
                                     </CardContent>
                                 </Card>

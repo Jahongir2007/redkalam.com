@@ -15,6 +15,7 @@ import { serverHost } from '../../config/serverhost';
 import DashboardSkeleton from '../../components/ui/dashboard.skeleton';
 import { navigate } from '../../Router';
 import useReadingTestPreviewStore from '../../stores/readingpreview.store';
+import PassageBody from '../../components/ui/passage.body.jsx';
 
 export default function PreviewReadingTest() {
   const [testData, setTestData] = useState(null);
@@ -79,16 +80,6 @@ export default function PreviewReadingTest() {
     const sorted = Array.from(new Set(numbers)).sort((a, b) => a - b);
     return { allQuestionNumbers: sorted, totalQuestionsCount: sorted.length };
   }, [testData]);
-
-  // Format body text with paragraphs
-  const renderPassageBody = (text) => {
-    if (!text) return null;
-    return text.split('\n\n').map((paragraph, idx) => (
-      <p key={idx} className="mb-4 leading-relaxed">
-        {paragraph}
-      </p>
-    ));
-  };
 
   // Render bracket tokens [1], [2] with answers revealed in Admin Mode
   const renderInstructionWithAnswers = (instructionText, answerKey = {}) => {
@@ -193,7 +184,7 @@ export default function PreviewReadingTest() {
               {currentPassage.title || `Passage ${activePassageIdx + 1}`}
             </h2>
             <div className="font-serif text-[17px] text-slate-800 leading-relaxed">
-              {renderPassageBody(currentPassage.text)}
+              <PassageBody text={currentPassage.text} />
             </div>
           </div>
         </section>

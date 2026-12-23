@@ -13,6 +13,7 @@ import {
 import { serverHost } from '../../config/serverhost';
 import DashboardSkeleton from '../../components/ui/dashboard.skeleton';
 import { navigate } from '../../Router';
+import PassageBody from '../../components/ui/passage.body.jsx';
 
 export default function ReadingTestPage() {
   const [testData, setTestData] = useState(null);
@@ -289,16 +290,6 @@ export default function ReadingTestPage() {
     return Array.from(new Set(numbers)).sort((a, b) => a - b);
   }, [testData]);
 
-  // Convert plain passage text with double-newlines (\n\n) into HTML paragraphs
-  const renderPassageBody = (text) => {
-    if (!text) return null;
-    return text.split('\n\n').map((paragraph, idx) => (
-      <p key={idx} className="mb-4 leading-relaxed">
-        {paragraph}
-      </p>
-    ));
-  };
-
   // Parse inline blank tokens like [3], [4] inside FITB instructions into controlled inputs
   const renderInstructionWithInputs = (instructionText) => {
     if (!instructionText) return null;
@@ -457,7 +448,7 @@ export default function ReadingTestPage() {
               {currentPassage.title || `Passage ${activePassageIdx + 1}`}
             </h2>
             <div className="font-serif text-[17px] text-slate-800 leading-relaxed">
-              {renderPassageBody(currentPassage.text)}
+              <PassageBody text={currentPassage.text} />
             </div>
           </div>
         </section>

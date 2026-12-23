@@ -8,7 +8,6 @@ import UserNavbar from "../components/Navbar/usernavbar.jsx";
 import { Copy, Download, Sparkles, CheckCircle2, Loader2, BookOpen, AlertCircle } from "lucide-react";
 import { serverHost } from "../config/serverhost.jsx";
 import { socket } from "../socket.js";
-import { jwtDecode } from "jwt-decode";
 
 export default function WritePage() {
     const [essay, setEssay] = useState("");
@@ -20,16 +19,25 @@ export default function WritePage() {
     const [copied, setCopied] = useState(false);
     const isAuth = useAuth();
 
-    const [user, setUser] = useState(() => {
-        const token = localStorage.getItem("userToken");
-        return token ? jwtDecode(token) : null;
-    });
-
+    // Live essay results. The server verifies the login token sent in socket.js and
+    // puts this socket in the user's own room, so there is nothing to "join" here.
     useEffect(() => {
-        if (user?.userId) {
-            socket.emit("join", user.userId);
-        }
-    }, [user]);
+        const handleConnectError = (err) => {
+            // Expired or invalid token: the server refuses the connection
+            if (err?.message === "Unauthorized") {
+                localStorage.removeItem("userToken");
+                navigate("/login");
+            }
+        };
+
+        socket.on("connect_error", handleConnectError);
+        socket.connect();
+
+        return () => {
+            socket.off("connect_error", handleConnectError);
+            socket.disconnect();
+        };
+    }, []);
 
     // Load draft
     useEffect(() => {
@@ -121,9 +129,8 @@ export default function WritePage() {
                 return;
             }
 
-            if (essayEvaluationResData.message === "Essay queued" && essayEvaluationResData.data?.success) {
-                setLoading(true);
-            }
+            // Don't set loading again here: the result can arrive over the socket before this
+            // response does, and turning the spinner back on would hide that result.
             
             localStorage.removeItem("essayDraft");
             localStorage.removeItem("essayTopicDraft");
