@@ -17,6 +17,9 @@ import {
 import { useAuth } from "../hooks/auth.hook.jsx";
 import DashboardSkeleton from "../components/ui/dashboard.skeleton.jsx";
 import { navigate } from "../Router.jsx";
+import { useEffect } from "react";
+import { serverHost } from "../config/serverhost.jsx";
+import { useAuthStore } from "../stores/auth.store.js";
 
 export default function BannedUserDashboard({ reason = "Violation of terms of service." }) {
   const essays = [];
@@ -24,6 +27,33 @@ export default function BannedUserDashboard({ reason = "Violation of terms of se
   const bestScore = "0.0";
 
    const isAuth = useAuth();
+  const setBanned = useAuthStore((state) => state.setBanned);
+
+  // The server decides bans. A token from before an unban still says isBanned, so ask once:
+  // a refreshed token means the ban was lifted (it carries no isBanned claim), and a 403
+  // "Your account is banned" keeps the user here.
+  useEffect(() => {
+    const token = localStorage.getItem("userToken");
+    if (!token) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${serverHost}/api/auth/token/refresh`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!cancelled && res.ok && data?.data?.success && data?.data?.userToken) {
+          localStorage.setItem("userToken", data.data.userToken);
+          setBanned(false);
+          navigate("/user");
+        }
+      } catch {
+        // Offline or server error: stay on this page
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [setBanned]);
   
   if (isAuth === null) return <DashboardSkeleton />;
   
