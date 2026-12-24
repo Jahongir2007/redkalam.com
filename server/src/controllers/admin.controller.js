@@ -33,6 +33,7 @@ import {
     } from '../services/admin.service.js';
 import { ADMIN_ROLES } from '../constants/adminroles.js';
 import { ADMIN_CREATE } from '../constants/admincreate.js';
+import { cleanSearchQuery } from '../helpers/search.helper.js';
 
 // export const registerAdmin = async (req, res, next) => {
 //     try{
@@ -199,7 +200,7 @@ export const getReadingTests = async (req, res, next) => {
 
 export const searchReadingTests = async (req, res, next) => {
     try{
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 
@@ -468,7 +469,7 @@ export const getListeningTests = async (req, res, next) => {
 
 export const searchListeningTests = async (req, res, next) => {
     try{
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 
@@ -722,7 +723,7 @@ export const toggleUserStatus = async (req, res, next) => {
 
 export const searchUsers = async (req, res, next) => {
     try{
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 
@@ -828,7 +829,7 @@ export const softDeleteAdmin = async (req, res, next) => {
 
 export const searchAdmins = async (req, res, next) => {
     try{
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 
@@ -878,7 +879,7 @@ export const getActivityLogs = async (req, res, next) => {
 export const searchActivityLogs = async (req, res, next) => {
     try{
         const {adminId} = req.admin;
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 

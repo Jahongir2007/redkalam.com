@@ -5,12 +5,12 @@ import PDFDocument from "pdfkit";
 import { AnonymousEssay } from '../models/anonymousessay.model.js';
 import { ReadingTest } from '../models/reading.model.js';
 import { redisConnection } from '../../src/config/redis.js';
-import { objectToFlatArray } from 'bullmq';
 import { ReadingTestResult } from '../models/readingtestresult.model.js';
 import { ListeningTest } from '../models/listening.model.js';
 import { ListeningTestResult } from '../models/listeningtestresult.model.js';
 import crypto from "crypto";
 import { AnalyticsSession } from "../models/analyticssession.model.js";
+import { escapeRegex } from "../helpers/search.helper.js";
 
 const redis = redisConnection;
 
@@ -651,7 +651,7 @@ export const searchReadingTestFromDB = async (searchQuery, limit, page) => {
     try {
         const searchResult = await ReadingTest.find({ 
             ...STUDENT_VISIBLE_TEST,
-            title: { $regex: searchQuery, $options: 'i' },   
+            title: { $regex: escapeRegex(searchQuery), $options: 'i' },   
         })
             .select(STUDENT_READING_FIELDS)
             .sort({ createdAt: -1 })
@@ -952,7 +952,7 @@ export const searchListeningTestFromDB = async (searchQuery, limit, page) => {
     try{
         const searchResult = await ListeningTest.find({
             ...STUDENT_VISIBLE_TEST,
-            title: { $regex: searchQuery, $options: 'i' },    
+            title: { $regex: escapeRegex(searchQuery), $options: 'i' },    
         })
             .select(STUDENT_LISTENING_FIELDS)
             .sort({ createdAt: -1 })

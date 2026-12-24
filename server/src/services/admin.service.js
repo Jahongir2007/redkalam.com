@@ -10,6 +10,7 @@ import { redisConnection } from '../../src/config/redis.js';
 import { getUserMetrics, getDateRange, getAverageSessionDuration, getTestCompletionRate, getAverageIELTSBandScores } from '../helpers/analyticsevent.helper.js';
 import metricsService from './metrics.service.js';
 import { ROLE_PERMISSIONS } from '../constants/adminpremissions.js';
+import { escapeRegex } from '../helpers/search.helper.js';
 
 const auth = new AuthVerify();
 const redis = redisConnection;
@@ -1141,7 +1142,7 @@ export const searchUsersFromDB = async (searchQuery, page, limit) => {
 
         const searchResult = await User.find({
             [searchField]: {
-                $regex: `^${searchQuery}`,
+                $regex: `^${escapeRegex(searchQuery)}`,
                 $options: "i"
             }
         })
@@ -1450,7 +1451,7 @@ export const searchAdminsFromDB = async (searchQuery, page, limit) => {
         const query = {
             isDeleted: false,
             [searchField]: {
-                $regex: `^${searchQuery}`,
+                $regex: `^${escapeRegex(searchQuery)}`,
                 $options: "i"
             }
         };
@@ -1684,7 +1685,7 @@ export const searchActivityLogFromDB = async (adminId, searchQuery, page, limit)
 
         const query = {
             ["action"]: {
-                $regex: `^${searchQuery}`,
+                $regex: `^${escapeRegex(searchQuery)}`,
                 $options: "i"
             }
         };
