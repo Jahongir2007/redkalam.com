@@ -1,6 +1,5 @@
 import {essayQueue} from "../queues/essay.queue.js";
 import {
-    essayFeedbackSave,
     getUserEssayAndFeedbackById,
     getEssayFeedbackByIdFromDb,
     getUserIELTSScores,
@@ -23,6 +22,7 @@ import {
 import { trackEvent } from "../helpers/analyticsevent.helper.js";
 
 import crypto from "crypto";
+import { cleanSearchQuery } from "../helpers/search.helper.js";
 
 const EVALUATOR_SYSTEM = `You are a certified IELTS Writing Task 2 examiner.
 Score the essay on the four official band descriptors, each 0–9 (allow half bands):
@@ -1092,7 +1092,7 @@ export const getUserReadingTestResults = async (req, res, next) => {
 
 export const searchReadingTest = async (req, res, next) => {
     try{
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 
@@ -1202,7 +1202,7 @@ export const getUserListeningTestResults = async (req, res, next) => {
 
 export const searchListeningTests = async (req, res, next) => {
     try{
-        const {q} = req.query;
+        const q = cleanSearchQuery(req.query.q);
         const page = Math.max(1, parseInt(req.query.page) || 1);
         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
 
