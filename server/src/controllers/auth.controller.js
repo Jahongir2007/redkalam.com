@@ -15,6 +15,7 @@ import jwt from 'jsonwebtoken';
 import AuthVerify from "auth-verify";
 import {google} from "../../index.js"
 import { User } from '../models/user.model.js';
+import { isValidEmail } from '../helpers/email.helper.js';
 
 const auth = new AuthVerify({});
 
@@ -52,6 +53,15 @@ export const userRegister = async (req, res, next) => {
                     success: false,
                 }
             }));
+        }
+        
+        if(!isValidEmail(email)){
+            return res.status(400).json({
+                message: "Please enter a valid email address",
+                data: {
+                    success: false
+                }
+            })
         }
 
         const newUser = await registerNewUserByEmail(username, email, password);
