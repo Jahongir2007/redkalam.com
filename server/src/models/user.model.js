@@ -1,12 +1,17 @@
 import mongoose from "mongoose";
+import { isValidEmail } from "../helpers/email.helper.js";
 
 const UserSchema = new mongoose.Schema({
     email: {
         type: String,
         required: [true, "Please enter a valid email"],
         unique: true,
-        match: [/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/, 'Please fill a valid email address'],
         lowercase: true,
+        trim: true,
+        validate: {
+            validator: isValidEmail,
+            message: "Please fill a valid email address"
+        }
     },
     username: {
         type: String,
