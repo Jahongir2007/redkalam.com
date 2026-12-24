@@ -650,9 +650,8 @@ export const getUserReadingTestResultsFromDB = async (userId, limit, page) => {
 export const searchReadingTestFromDB = async (searchQuery, limit, page) => {
     try {
         const searchResult = await ReadingTest.find({ 
-            title: { $regex: searchQuery, $options: 'i' },
-            isDeleted: false,
-            isLatestVersion: true    
+            ...STUDENT_VISIBLE_TEST,
+            title: { $regex: searchQuery, $options: 'i' },   
         })
             .select(STUDENT_READING_FIELDS)
             .sort({ createdAt: -1 })
@@ -951,11 +950,11 @@ export const getUserListeningTestResultsFromDB = async (userId, limit, page) => 
 
 export const searchListeningTestFromDB = async (searchQuery, limit, page) => {
     try{
-        const searchResult = await ListeningTest.find({ 
-            title: { $regex: searchQuery, $options: 'i' },
-            isDeleted: false,
-            isLatestVersion: true    
+        const searchResult = await ListeningTest.find({
+            ...STUDENT_VISIBLE_TEST,
+            title: { $regex: searchQuery, $options: 'i' },    
         })
+            .select(STUDENT_LISTENING_FIELDS)
             .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
