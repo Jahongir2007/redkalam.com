@@ -14,6 +14,10 @@ import { AnalyticsSession } from "../models/analyticssession.model.js";
 
 const redis = redisConnection;
 
+const STUDENT_VISIBLE_TEST = { status: "published", isDeleted: false, isLatestVersion: true };
+const STUDENT_READING_FIELDS = "-questionGroups.questions.answer";
+const STUDENT_LISTENING_FIELDS = "-questionGroups.questions.answer -parts.transcript";
+
 export const essayFeedbackSave = async (userId, topic, essay, aiResponse) => {
     try {
         const userExists = await User.findById(userId).lean();
@@ -383,7 +387,8 @@ export const getReadingTestsFromDB = async (page, limit) => {
             return JSON.parse(cacheData);
         }
 
-        const readingTests = await ReadingTest.find({ isDeleted: false, isLatestVersion: true, status: "published" })
+        const readingTests = await ReadingTest.find(STUDENT_VISIBLE_TEST)
+            .select(STUDENT_READING_FIELDS)
             .sort({ createdAt: - 1 })
             .skip((page - 1) * limit)
             .limit(limit)
@@ -495,7 +500,12 @@ export const getReadingTestAnswersAndCompareWithUserAnswers = async (userId, tes
             }
         }
 
-        const readingTest = await ReadingTest.findById(testId).lean();
+        const readingTest = await ReadingTest.findById(testId)
+            .where({
+                status: "published",
+                isDeleted: false
+            })
+            .lean();
         if (!readingTest) {
             return {
                 message: "Reading test not found",
@@ -644,6 +654,7 @@ export const searchReadingTestFromDB = async (searchQuery, limit, page) => {
             isDeleted: false,
             isLatestVersion: true    
         })
+            .select(STUDENT_READING_FIELDS)
             .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
@@ -685,6 +696,7 @@ export const getListeningTestsFromDB = async (limit, page) => {
         }
 
         const listeningTests = await ListeningTest.find({ isDeleted: false, isLatestVersion: true, status: "published" })
+            .select(STUDENT_LISTENING_FIELDS)
             .sort({ createdAt: - 1 })
             .skip((page - 1) * limit)
             .limit(limit)
@@ -743,7 +755,7 @@ export const getListeningTestQuestionsAndAnswers = async (testId) => {
 
         const listeningTest = await ListeningTest.findById(testId)
             .where({ status: "published", isDeleted: false, isLatestVersion: true })
-            .select("-questionGroups.questions.answer")
+            .select(STUDENT_LISTENING_FIELDS)
             .lean();
 
         if(!listeningTest){
@@ -782,7 +794,12 @@ export const getListeningTestQuestionsAndAnswers = async (testId) => {
 
 export const getListeningTestAnswersAndCompareWithAnswers = async (userId, testId, userAnswers) => {
     try{
-        const listeningTest = await ListeningTest.findById(testId).lean();
+        const listeningTest = await ListeningTest.findById(testId)
+            .where({
+                status: "published",
+                isDeleted: false
+            })
+            .lean();
 
         if(!listeningTest){
             return {
