@@ -441,7 +441,10 @@ export const getReadingTestAndQuestionsFromDB = async (testId) => {
             return JSON.parse(cacheData);
         }
 
-        const readingTest = await ReadingTest.findById(testId).lean();
+        const readingTest = await ReadingTest.findById(testId)
+            .where({ status: "published", isDeleted: false, isLatestVersion: true })
+            .select("-questionGroups.questions.answer")
+            .lean();
 
         if (!readingTest) {
             return {
@@ -738,7 +741,10 @@ export const getListeningTestQuestionsAndAnswers = async (testId) => {
             return JSON.parse(cacheData);
         }
 
-        const listeningTest = await ListeningTest.findById(testId).lean();
+        const listeningTest = await ListeningTest.findById(testId)
+            .where({ status: "published", isDeleted: false, isLatestVersion: true })
+            .select("-questionGroups.questions.answer")
+            .lean();
 
         if(!listeningTest){
             return {
