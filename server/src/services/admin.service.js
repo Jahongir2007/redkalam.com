@@ -676,7 +676,7 @@ export const getListeningTestsFromDB = async (page, limit) => {
 
 export const searchListeningTestFromDB = async (searchQuery, page, limit) => {
     try {
-        const searchResult = await ListeningTest.find({ title: { $regex: searchQuery, $options: 'i' } })
+        const searchResult = await ListeningTest.find({ title: { $regex: escapeRegex(searchQuery), $options: 'i' } })
             .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
