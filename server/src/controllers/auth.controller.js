@@ -74,7 +74,7 @@ export const userRegister = async (req, res, next) => {
             })
         }
 
-        const newUser = await registerNewUserByEmail(username, email, password);
+        const newUser = await registerNewUserByEmail(name, email, password);
         return res.status(200).json(newUser);
     }catch(err){
         next(err);
