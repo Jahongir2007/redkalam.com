@@ -99,7 +99,7 @@ export const registerNewUserByEmail = async (username, email, password) => {
             html: code => `
                 <center><h3>Email verification for RedKalam</h3></center>
                 <p>
-                    Hi, ${username}. Thanks for your registration to RedKalam. That's your code:
+                    Hi, thanks for your registration to RedKalam. That's your code:
                     <center><h3>${code}</h3></center>
                 </p>
             `

@@ -54,6 +54,16 @@ export const userRegister = async (req, res, next) => {
                 }
             }));
         }
+
+        const name = typeof username === "string" ? username.trim() : "";
+        if (name.length < 2 || name.length > 50) {
+            return res.status(400).json({
+                message: "Name must be 2 to 50 characters",
+                data: {
+                    success: false
+                }
+            });
+        }
         
         if(!isValidEmail(email)){
             return res.status(400).json({
@@ -64,7 +74,7 @@ export const userRegister = async (req, res, next) => {
             })
         }
 
-        const newUser = await registerNewUserByEmail(username, email, password);
+        const newUser = await registerNewUserByEmail(name, email, password);
         return res.status(200).json(newUser);
     }catch(err){
         next(err);
