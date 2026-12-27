@@ -24,16 +24,17 @@ import {
     userSolvedListeningTestFeedback,
     initializeAnalyticsSession
 } from "../controllers/user.controller.js";
+import { rateLimitFor } from "../middlewares/rateLimit.middleware.js";
 
 const router = express.Router();
 
-router.post('/essay/evaluate', authMiddleware, analyticsSessionMiddleware, essayEvaluation);
+router.post('/essay/evaluate', authMiddleware, rateLimitFor("essayEvaluation"), analyticsSessionMiddleware, essayEvaluation);
 router.get('/essay', authMiddleware, analyticsSessionMiddleware, getUserEssay);
 router.get('/essay/feedback/:id', authMiddleware, analyticsSessionMiddleware, getEssayFeedbackById);
 router.get('/progress', authMiddleware, analyticsSessionMiddleware, getUserIELTSScoreData);
 router.get('/leaderboard', authMiddleware, analyticsSessionMiddleware, getLeaderBoard);
 router.get('/essay/feedback/:id/download/pdf', authMiddleware, analyticsSessionMiddleware, getEssayFeedbackPDFFile);
-router.post('/essay/anonymous/evaluate', anonymousEssayEvaluation);
+router.post('/essay/anonymous/evaluate', rateLimitFor("essayEvaluationAnonymously"), anonymousEssayEvaluation);
 router.get('/reading/tests', authMiddleware, analyticsSessionMiddleware, getReadingTests);
 router.get('/reading/test/solve/:id', authMiddleware, analyticsSessionMiddleware, startSolvingReadingTest);
 router.post('/reading/test/solve/:id', authMiddleware, analyticsSessionMiddleware, checkUserReadingTestAnswers);

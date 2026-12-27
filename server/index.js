@@ -33,7 +33,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 min
+    windowMs: 60 * 1000, // 1 min
     max: 100 // limit each IP to 100 requests
 });
 
