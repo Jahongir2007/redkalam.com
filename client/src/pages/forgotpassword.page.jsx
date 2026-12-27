@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SOMETHING_WENT_WRONG } from "../config/messages.js";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Input from "../components/ui/input.jsx";
@@ -18,6 +19,7 @@ export default function ForgotPasswordPage() {
                 return;
             }
             setLoading(true);
+            setServerResponse("");
             const res = await fetch(`/api/auth/forgot/password`, {
                 method: "POST",
                 headers: {
@@ -36,9 +38,13 @@ export default function ForgotPasswordPage() {
                 navigate("/forgot/password/otp/verification");
             }else if(!data?.data?.success && data?.message === "User not exist"){
                 setServerResponse("User with that email does not exist");
+            }else{
+                // Such as too many reset emails for this address (429)
+                setServerResponse(data?.message || SOMETHING_WENT_WRONG);
             }
         }catch(err){
             console.log("Error occured on handleForgotPasswordByEmail():",err);
+            setServerResponse(SOMETHING_WENT_WRONG);
         }finally {
             setLoading(false);
         }

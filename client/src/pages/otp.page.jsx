@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SOMETHING_WENT_WRONG } from "../config/messages.js";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Input from "../components/ui/input.jsx";
@@ -46,9 +47,13 @@ export default function OtpVerificationPage() {
                 navigate("/user");
             }else if(data?.message === "Invalid OTP Code" && !data?.data?.success){
                 setServerResponse("OTP code expired or wrong");
+            }else if(!res.ok){
+                // Such as too many code attempts (429)
+                setServerResponse(data?.message || SOMETHING_WENT_WRONG);
             }
         }catch(err){
             console.log("Error on handleLogin()",err);
+            setServerResponse(SOMETHING_WENT_WRONG);
         }finally{
             setLoading(false);
         }

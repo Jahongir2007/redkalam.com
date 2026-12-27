@@ -8,6 +8,8 @@ import Navbar from "../components/Navbar/Navbar.jsx";
 import {serverHost} from "../config/serverhost.jsx";
 import { Copy } from "lucide-react";
 import {socket} from "../socket.js";
+import { MIN_ESSAY_WORDS, MAX_ESSAY_WORDS } from "../config/essay.js";
+import { SOMETHING_WENT_WRONG } from "../config/messages.js";
 
 export default function WriteAnonymouslyPage() {
     const [essay, setEssay] = useState("");
@@ -15,6 +17,9 @@ export default function WriteAnonymouslyPage() {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [sufficientWordCount, setSufficientWordCount] = useState(false);
+    // Why the server refused the essay; a limit (429) also offers signing up, since accounts get their own quota
+    const [serverMessage, setServerMessage] = useState("");
+    const [limitReached, setLimitReached] = useState(false);
     // Room of the essay we are waiting for. Rooms are lost on reconnect, so we join again.
     const pendingRoomRef = useRef(null);
     // const isAuth = useAuth();
@@ -76,6 +81,7 @@ export default function WriteAnonymouslyPage() {
     const wordCount = essay.trim()
         ? essay.trim().split(/\s+/).length
         : 0;
+    const tooLong = wordCount > MAX_ESSAY_WORDS;
 
     useEffect(() => {
 
@@ -126,13 +132,16 @@ export default function WriteAnonymouslyPage() {
     }, []);
 
     const handleAnonymSubmit = async () => {
-        if(wordCount < 50){
+        if(wordCount < MIN_ESSAY_WORDS){
             setSufficientWordCount(true);
             return;
         }
+        if(tooLong) return;
 
         try{
             setSufficientWordCount(false);
+            setServerMessage("");
+            setLimitReached(false);
             setResult(null);
             // Stays true until the result arrives over the socket (or the request fails)
             setLoading(true);
@@ -156,6 +165,9 @@ export default function WriteAnonymouslyPage() {
 
             if (!anonymousEssayEvaluationRes.ok || !roomToken) {
                 console.log("Anonymous essay evaluation res data", anonymousEssayEvaluationResData);
+                // A 200 without a room id is unexpected: don't show its (success) text as an error
+                setServerMessage((!anonymousEssayEvaluationRes.ok && anonymousEssayEvaluationResData?.message) || SOMETHING_WENT_WRONG);
+                setLimitReached(anonymousEssayEvaluationRes.status === 429);
                 setLoading(false);
                 return;
             }
@@ -167,6 +179,7 @@ export default function WriteAnonymouslyPage() {
             socket.emit("join-anonymous", roomToken);
         }catch(err){
             console.error("Error occured on handleSubmit()",err);
+            setServerMessage(SOMETHING_WENT_WRONG);
             setLoading(false);
         }
     };
@@ -265,11 +278,11 @@ export default function WriteAnonymouslyPage() {
                 {/* Card */}
                 <Card className="mt-10 rounded-2xl shadow-sm">
 
-                    {/*{wordCount > 300 && (*/}
-                    {/*    <p className="text-red-500 text-sm mt-2 m-3 p-3">*/}
-                    {/*        Essay is too long. Recommended: 250–300 words.*/}
-                    {/*    </p>*/}
-                    {/*)}*/}
+                    {tooLong && (
+                        <p className="text-red-500 text-sm mt-2 m-3 p-3">
+                            Essay is too long: at most {MAX_ESSAY_WORDS.toLocaleString("en-US")} words can be checked. Recommended: 250–300 words.
+                        </p>
+                    )}
 
                     {sufficientWordCount && (
                         <p className="text-red-500 text-sm mt-2 m-3 p-3">
@@ -299,14 +312,15 @@ export default function WriteAnonymouslyPage() {
 
                         {/* Bottom Bar */}
                         <div className="flex justify-between items-center mt-4">
-                            <span className="text-sm text-gray-500">
+                            <span className={`text-sm ${tooLong ? "text-red-500" : "text-gray-500"}`}>
                                 Word count: {wordCount}
+                                {tooLong && <> / {MAX_ESSAY_WORDS.toLocaleString("en-US")} max</>}
                             </span>
 
                             <Button
                                 onClick={handleAnonymSubmit}
                                 className="rounded-full px-6 py-2"
-                                disabled={wordCount < 50 || loading}
+                                disabled={wordCount < MIN_ESSAY_WORDS || tooLong || loading}
                             >
                                 {loading && (
                                     <>
@@ -317,6 +331,24 @@ export default function WriteAnonymouslyPage() {
                                 {loading ? "Evaluating..." : "Get feedback"}
                             </Button>
                         </div>
+
+                        {/* Why the server refused the essay */}
+                        {serverMessage && (
+                            <div role="alert" className="mt-4 p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl">
+                                <p>{serverMessage}</p>
+                                {limitReached && (
+                                    <div className="flex flex-wrap items-center gap-3 mt-3">
+                                        <Button onClick={() => navigate("/register")} className="rounded-full px-5 py-2">
+                                            Sign up for free
+                                        </Button>
+                                        <button onClick={() => navigate("/login")} className="text-sm font-medium text-gray-700 hover:underline">
+                                            I already have an account
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
                         <div>
                             {loading && (
                                 <p className="text-sm text-gray-500 mt-2">
