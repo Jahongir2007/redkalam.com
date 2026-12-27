@@ -5,15 +5,16 @@ import {
     logInOrRegisterUserWithGoogleCallback
 } from "../controllers/auth.controller.js";
 import {authMiddleware} from "../middlewares/auth.middleware.js";
+import { rateLimitFor } from '../middlewares/rateLimit.middleware.js';
 
 const router = express.Router();
 
-router.post('/login', userLogin);
-router.post('/register', userRegister);
-router.post('/otp/verification', authMiddleware, userVerification);
-router.post('/otp/verification/resend', authMiddleware, userVerificationByResendOtp);
-router.post('/forgot/password', forgotPassword);
-router.post('/forgot/password/otp/verification', forgotPasswordOtpVerification);
+router.post('/login', rateLimitFor("login"), userLogin);
+router.post('/register', rateLimitFor("register"), userRegister);
+router.post('/otp/verification', authMiddleware, rateLimitFor("otpVerification"), userVerification);
+router.post('/otp/verification/resend', authMiddleware, rateLimitFor("otpVerificationResend"), userVerificationByResendOtp);
+router.post('/forgot/password', rateLimitFor("forgotPassword"), forgotPassword);
+router.post('/forgot/password/otp/verification', rateLimitFor("forgotPasswordOtpVerification"), forgotPasswordOtpVerification);
 router.post('/password/reset', resetPassword);
 router.get('/token/refresh', authMiddleware, refreshUserToken);
 router.get('/google', logInOrRegisterUserWithGoogle);

@@ -38,12 +38,13 @@ import {getAdminDashboard,
 import {
     requirePermission
 } from "../middlewares/admin.middleware.js"
+import { rateLimitFor } from '../middlewares/rateLimit.middleware.js';
 
 const router = express.Router();
 
 router.get('/dashboard', adminAuthMiddleware, getAdminDashboard);
 // router.post('/register', registerAdmin);
-router.post('/login', loginAdmin);
+router.post('/login', rateLimitFor("adminLogin"), loginAdmin);
 router.post('/token/refresh', adminAuthMiddleware, refreshAdminToken);
 router.post('/reading/tests/save', adminAuthMiddleware, requirePermission("tests:edit"), saveReadingTest);
 router.get('/reading/tests', adminAuthMiddleware, getReadingTests);
