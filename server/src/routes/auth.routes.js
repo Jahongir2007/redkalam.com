@@ -11,8 +11,8 @@ const router = express.Router();
 
 router.post('/login', rateLimitFor("login"), userLogin);
 router.post('/register', rateLimitFor("register"), userRegister);
-router.post('/otp/verification', authMiddleware, userVerification);
-router.post('/otp/verification/resend', authMiddleware, userVerificationByResendOtp);
+router.post('/otp/verification', authMiddleware, rateLimitFor("otpVerification"), userVerification);
+router.post('/otp/verification/resend', authMiddleware, rateLimitFor("otpVerificationResend"), userVerificationByResendOtp);
 router.post('/forgot/password', rateLimitFor("forgotPassword"), forgotPassword);
 router.post('/forgot/password/otp/verification', rateLimitFor("forgotPasswordOtpVerification"), forgotPasswordOtpVerification);
 router.post('/password/reset', resetPassword);

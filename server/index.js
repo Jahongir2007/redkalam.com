@@ -8,7 +8,7 @@ dotenv.config({
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
-import rateLimit from "express-rate-limit";
+import { apiLimiter } from "./src/middlewares/rateLimit.middleware.js";
 import {dbConnection} from "./src/config/db.js";
 import {errorHandler} from "./src/middlewares/error.middleware.js";
 import authRouter from "./src/routes/auth.routes.js";
@@ -32,16 +32,11 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-const limiter = rateLimit({
-    windowMs: 60 * 1000, // 1 min
-    max: 100 // limit each IP to 100 requests
-});
-
 export const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 dbConnection();
 
-app.set("trust proxy", 1);
+app.set("trust proxy", Number.parseInt(process.env.TRUST_PROXY_HOPS ?? "0", 10) || 0);
 
 // app.use(cors());
 app.use(
@@ -55,7 +50,7 @@ app.use(metricsMiddleware);
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(limiter);
+app.use('/api', apiLimiter);
 
 const auth = new AuthVerify({})
 
