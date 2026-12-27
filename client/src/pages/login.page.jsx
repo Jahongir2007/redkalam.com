@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SOMETHING_WENT_WRONG } from "../config/messages.js";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Input from "../components/ui/input.jsx";
@@ -53,6 +54,7 @@ export default function LoginPage() {
             }
         }catch(err){
             console.log("Error on handleLogin()",err);
+            setServerResponse(SOMETHING_WENT_WRONG);
         }
     }
 

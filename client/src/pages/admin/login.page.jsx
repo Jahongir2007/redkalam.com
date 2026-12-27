@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SOMETHING_WENT_WRONG } from "../../config/messages.js";
 import { motion } from "framer-motion";
 import Navbar from "../../components/Navbar/Navbar.jsx";
 import Input from "../../components/ui/input.jsx";
@@ -57,6 +58,8 @@ export default function AdminLoginPage() {
             }
         }catch(err){
             console.log("Error on handleAdminLogin()",err);
+            setServerResponse(SOMETHING_WENT_WRONG);
+            setIsSuccessfulServerResponse(false);
         }
     }
 

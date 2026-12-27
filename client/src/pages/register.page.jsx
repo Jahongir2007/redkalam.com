@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SOMETHING_WENT_WRONG } from "../config/messages.js";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Input from "../components/ui/input.jsx";
@@ -27,6 +28,7 @@ export default function RegisterPage() {
     const handleRegister = async () => {
         try{
             setLoading(true);
+            setServerResponse("");
             const res = await fetch(`/api/auth/register`, {
                 method: "POST",
                 headers: {
@@ -45,9 +47,13 @@ export default function RegisterPage() {
                 navigate("/otp/verification");
             }else if(!data?.data?.success && data?.message === "User already exists"){
                 setServerResponse("User with this email already exists");
+            }else{
+                // Invalid name or email, or too many sign-ups (429)
+                setServerResponse(data?.message || SOMETHING_WENT_WRONG);
             }
         }catch(err){
             console.log("Error occured on handleRegister():",err);
+            setServerResponse(SOMETHING_WENT_WRONG);
         }finally {
             setLoading(false);
         }

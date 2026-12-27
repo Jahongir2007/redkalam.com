@@ -8,6 +8,8 @@ import UserNavbar from "../components/Navbar/usernavbar.jsx";
 import { Copy, Download, Sparkles, CheckCircle2, Loader2, BookOpen, AlertCircle } from "lucide-react";
 import { serverHost } from "../config/serverhost.jsx";
 import { socket } from "../socket.js";
+import { MIN_ESSAY_WORDS, MAX_ESSAY_WORDS } from "../config/essay.js";
+import { SOMETHING_WENT_WRONG } from "../config/messages.js";
 
 export default function WritePage() {
     const [essay, setEssay] = useState("");
@@ -15,6 +17,8 @@ export default function WritePage() {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [sufficientWordCount, setSufficientWordCount] = useState(false);
+    // Why the server refused the essay, such as the daily limit
+    const [serverMessage, setServerMessage] = useState("");
     const [essayIdForDownloadPDF, setEssayIdForDownloadPDF] = useState(null);
     const [copied, setCopied] = useState(false);
     const isAuth = useAuth();
@@ -95,15 +99,18 @@ export default function WritePage() {
     }
 
     const wordCount = essay.trim() ? essay.trim().split(/\s+/).length : 0;
+    const tooLong = wordCount > MAX_ESSAY_WORDS;
 
     const handleSubmit = async () => {
-        if (wordCount < 50) {
+        if (wordCount < MIN_ESSAY_WORDS) {
             setSufficientWordCount(true);
             return;
         }
+        if (tooLong) return;
 
         try {
             setSufficientWordCount(false);
+            setServerMessage("");
             setLoading(true);
             setResult(null);
 
@@ -125,6 +132,7 @@ export default function WritePage() {
 
             if (!essayEvaluationRes.ok) {
                 console.error("Evaluation error:", essayEvaluationResData);
+                setServerMessage(essayEvaluationResData?.message || SOMETHING_WENT_WRONG);
                 setLoading(false);
                 return;
             }
@@ -136,6 +144,7 @@ export default function WritePage() {
             localStorage.removeItem("essayTopicDraft");
         } catch (err) {
             console.error("Error on handleSubmit()", err);
+            setServerMessage(SOMETHING_WENT_WRONG);
             setLoading(false);
         }
     };
@@ -256,21 +265,39 @@ ${result.next_steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
                             </div>
                         )}
 
+                        {tooLong && (
+                            <div className="flex items-center gap-2 p-3 text-sm text-amber-800 bg-amber-50 border border-amber-200/60 rounded-xl animate-in fade-in slide-in-from-top-1">
+                                <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                                <span>Essays over {MAX_ESSAY_WORDS.toLocaleString("en-US")} words can't be checked. Please shorten it (Recommended: 250–300 words).</span>
+                            </div>
+                        )}
+
+                        {/* Why the server refused the essay */}
+                        {serverMessage && (
+                            <div role="alert" className="flex items-center gap-2 p-3 text-sm text-rose-800 bg-rose-50 border border-rose-200/60 rounded-xl animate-in fade-in slide-in-from-top-1">
+                                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                                <span>{serverMessage}</span>
+                            </div>
+                        )}
+
                         {/* Bottom Bar */}
                         <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                             <div className="flex items-center gap-2">
                                 <span className={`text-xs font-medium px-2.5 py-1 rounded-md transition-colors ${
-                                    wordCount >= 250 
-                                        ? "bg-emerald-50 text-emerald-700 border border-emerald-100" 
-                                        : "bg-slate-100 text-slate-600"
+                                    tooLong
+                                        ? "bg-rose-50 text-rose-700 border border-rose-100"
+                                        : wordCount >= 250
+                                            ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
+                                            : "bg-slate-100 text-slate-600"
                                 }`}>
                                     Word count: <strong className="font-semibold">{wordCount}</strong>
+                                    {tooLong && <> / {MAX_ESSAY_WORDS.toLocaleString("en-US")} max</>}
                                 </span>
                             </div>
 
                             <Button
                                 onClick={handleSubmit}
-                                disabled={wordCount < 50 || loading}
+                                disabled={wordCount < MIN_ESSAY_WORDS || tooLong || loading}
                                 className="rounded-xl px-7 py-2.5 font-medium shadow-md shadow-indigo-100 hover:shadow-indigo-200 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                             >
                                 {loading ? (
