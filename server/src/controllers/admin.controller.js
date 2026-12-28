@@ -50,18 +50,22 @@ import { cleanSearchQuery } from '../helpers/search.helper.js';
 // }
 
 export const loginAdmin = async (req, res, next) => {
-    try{
-        const { email, password } = req.body;
-        if(!email || !password){
-            return res.status(400).json({ message: "Admin email and password are required" });
+    try {
+        const { password } = req.body;
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        if (!email || typeof password !== "string" || !password) {
+            return res.status(400).json({
+                message: "Admin email and password are required",
+                data: { success: false },
+            });
         }
 
         const result = await getAdminDataFromDB(email, password);
-        res.status(200).json(result);
-    }catch(err){
+        return res.status(200).json(result);
+    } catch (err) {
         next(err);
     }
-}
+};
 
 export const getAdminDashboard = async (req, res, next) => {
     try{

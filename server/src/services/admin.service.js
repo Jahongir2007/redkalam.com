@@ -11,6 +11,7 @@ import { getUserMetrics, getDateRange, getAverageSessionDuration, getTestComplet
 import metricsService from './metrics.service.js';
 import { ROLE_PERMISSIONS } from '../constants/adminpremissions.js';
 import { escapeRegex } from '../helpers/search.helper.js';
+import { httpError } from "../errors/http.error.js";
 
 const auth = new AuthVerify();
 const redis = redisConnection;
@@ -48,40 +49,26 @@ export const registerNewAdminToDB = async (username, email, password, role) => {
     }
 };
 
+const WRONG_LOGIN = "Wrong email or password";
+const DUMMY_HASH = await auth.crypto.hash("not-a-real-password");
+
 export const getAdminDataFromDB = async (email, password) => {
-    try {
-        const admin = await Admin.findOne({ email }).lean();
-        if (!admin || !admin.isActive || admin.isDeleted) {
-            return {    
-            message: "Admin not found",
-            data: { success: false } 
-            };
-        }
+    const admin = await Admin.findOne({ email }).lean();
+    const usable = admin && admin.isActive && !admin.isDeleted;
 
-        const isPasswordCorrect = await auth.crypto.verify(password, admin.password);
-        if (!isPasswordCorrect) {
-            return { 
-                message: "Incorrect password", 
-                data: { success: false } 
-            };
-        }
+    const isPasswordCorrect = await auth.crypto.verify(password, usable ? admin.password : DUMMY_HASH);
+    if (!usable || !isPasswordCorrect) throw httpError(401, WRONG_LOGIN);
 
-        const adminToken = jwt.sign({ adminId: admin._id, username: admin.username, email: admin.email, role: admin.role, permissions: ROLE_PERMISSIONS[admin.role], isActive: admin.isActive }, process.env.JWT_SECRET, { expiresIn: "20d" });
-        return { 
-            message: "Admin successfully logged in", 
-            data: {
-                success: true,
-                adminToken,
-            } 
-        };
-    }catch (err) {
-        console.error("Error logging in admin:", err);
-        return { 
-            message: "Error occurred while logging in admin", 
-            data: { success: false } 
-        };
-    }
-}
+    const adminToken = jwt.sign(
+        { adminId: admin._id, username: admin.username, email: admin.email, role: admin.role, permissions: ROLE_PERMISSIONS[admin.role], isActive: admin.isActive },
+        process.env.JWT_SECRET,
+        { expiresIn: "20d" }
+    );
+    return {
+        message: "Admin successfully logged in",
+        data: { success: true, adminToken },
+    };
+};
 
 export const getAdminDashboardData = async (adminId) => {
     try {

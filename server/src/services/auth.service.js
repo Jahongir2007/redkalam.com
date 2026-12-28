@@ -5,6 +5,8 @@ import AuthVerify from "auth-verify";
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { redisConnection as redis } from "../config/redis.js";
+import { otpError } from "../errors/otp.error.js";
+import { httpError } from "../errors/http.error.js";
 
 const auth = new AuthVerify({});
 // import {resendApiKey} from "../../index.js";
@@ -18,236 +20,198 @@ auth.otp.sender({
 });
 
 export const getUserByEmailAndPassword = async (email, password) => {
-    try{
-        const user = await User.findOne({ email })
+    const user = await User.findOne({ email })
 
-        if (!user) {
-            return {
-                message: 'User not found',
-                data: {
-                    success: false,
-                }
-            }
-        }
-
-        if(!user.password){
-            return {
-                message: 'This user registered with Google. Sign in with Google',
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        const correctPassword = await auth.crypto.verify(password, user.password)
-
-        if (!correctPassword) {
-            return {
-                message: 'Wrong password',
-                data: {
-                    success: false,
-                }
-            }
-        }
-
-        user.password = undefined;
-
-        let userPayload = {userId: user._id, username: user.username, email};
-
-        if(user.isBanned){
-            userPayload.isBanned = true;
-        }
-
-        const userToken = jwt.sign(userPayload, process.env.JWT_SECRET, {
-            expiresIn: "20d"
-        });
-
+    if (!user) {
         return {
-            message: 'Successfully verified',
+            message: 'Wrong email or password',
             data: {
-                success: true,
-                userToken
+                success: false,
             }
-        };
-    }catch(err){
-        console.log("Error occured on getUserByEmailAndPssword service". err);
+        }
+    }
+
+    if(!user.password){
         return {
-            message: `Internal server error: ${err}`,
+            message: 'This user registered with Google. Sign in with Google',
             data: {
                 success: false
             }
-        };
+        }
     }
+
+    const correctPassword = await auth.crypto.verify(password, user.password)
+
+    if (!correctPassword) {
+        return {
+            message: 'Wrong email or password',
+            data: {
+                success: false,
+            }
+        }
+    }
+
+    user.password = undefined;
+
+    let userPayload = {userId: user._id, username: user.username, email: user.email};
+
+    if(user.isBanned){
+        userPayload.isBanned = true;
+    }
+
+    const userToken = jwt.sign(userPayload, process.env.JWT_SECRET, {
+        expiresIn: "20d"
+    });
+
+    return {
+        message: 'Successfully verified',
+        data: {
+            success: true,
+            userToken
+        }
+    };
 }
 
 export const registerNewUserByEmail = async (username, email, password) => {
+    if (await User.exists({ email })) throw httpError(409, "User already exists");
+
+    const hashedPassword = await auth.crypto.hash(password);
+
+    let newUser;
+    try {
+        newUser = await User.create({ username, email, password: hashedPassword });
+    } catch (err) {
+        if (err?.code === 11000 && err.keyPattern?.email) throw httpError(409, "User already exists");
+        throw err;
+    }
+    
     try{
-        const userExists = await User.findOne({email})
-
-        if (userExists) {
-            return {
-                message: 'User already exists',
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        // Creating OTP and sending it
         await auth.otp.send(email, {
-            subject: "Email verification for RedKalam",
-            html: code => `
-                <center><h3>Email verification for RedKalam</h3></center>
+        subject: "Email verification for RedKalam",
+        html: code => `
+            <center><h3>Email verification for RedKalam</h3></center>
                 <p>
                     Hi, thanks for your registration to RedKalam. That's your code:
                     <center><h3>${code}</h3></center>
                 </p>
             `
         });
-
-        const hashedPassword = await auth.crypto.hash(password);
-        const newUser = new User({username, email, password: hashedPassword, otpCode: auth.otp.code});
-        await newUser.save();
-
-        const userToken = jwt.sign({userId: newUser._id, username, email}, process.env.JWT_SECRET, {
-            expiresIn: "20d"
-        })
-
-        return {
-            message: 'User successfully registered',
-            data: {
-                success: true,
-                userToken
-            }
-        }
-
     }catch(err){
-        console.log("Error occured on registerNewUserByEmail", err);
+        console.error("Couldn't send the sign-up code", err);
+    }
+
+    const userToken = jwt.sign({userId: newUser._id, username, email}, process.env.JWT_SECRET, {
+        expiresIn: "20d"
+    })
+
+    return {
+        message: 'User successfully registered',
+        data: {
+            success: true,
+            userToken
+        }
     }
 }
 
 export const verifyUserByOtpCode = async (userId, email, code) => {
-    try{
-        const user = await User.findOne({email});
-        if (!user) {
-            return {
-                message: 'User not exist',
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        const validCode = await auth.otp.verify(email, code);
-        if (!validCode) {
-            return {
-                message: 'Invalid OTP Code',
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        const updatedUser = await User.findByIdAndUpdate(
-            userId,
-            { verified: true },
-            { new: true }
-        );
-
+    const user = await User.findOne({email});
+    if (!user) {
         return {
-            message: 'Successfully verified',
-            data: {
-                success: true,
-            }
-        }
-    }catch(err){
-        console.log("Error occured on verifyUserByOtpCode", err);
-    }
-}
-
-export const resendOtpToUserById = async (userId, email) => {
-    try{
-        const user = await User.findById(userId);
-
-        if(!user){
-            return {
-                message: 'User not exist',
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        await auth.otp.send(email, {
-            subject: "Email verification for RedKalam",
-            html: code => `
-                <center><h3>Email verification for RedKalam (resent)</h3></center>
-                <p>
-                       Your code sent again:
-                    <center><h3>${code}</h3></center>
-                </p>
-            `
-        });
-
-        const updateOtpCode = await User.findByIdAndUpdate(userId,
-            {otpCode: auth.otp.code},
-            {new: true}
-        );
-
-
-        return {
-            message: 'Successfully resent',
-            data: {
-                success: true,
-            }
-        }
-    }catch(err){
-        console.log("Error occured resendOtpToUserById()", err);
-    }
-}
-
-export const passwordResetByEmail = async (email) => {
-    try {
-        const user = await User.findOne({email});
-        if (!user) {
-            return {
-                message: 'User not exist',
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        const otpSent = await auth.otp.send(email, {
-            subject: "Email verification for reset password by RedKalam",
-            html: code => `
-                 <center><h3>Email verification for for reset password by RedKalam</h3></center>
-                <p>
-                       Your code:
-                    <center><h3>${code}</h3></center>
-                </p>
-            `
-        })
-
-        if(otpSent){
-            user.otpCodeForPasswordChanging = auth.otp.code;
-            await user.save();
-            return {
-                message: 'Otp Code For Password Reset sent to Email',
-                data: {
-                    success: true
-                }
-            }
-        }
-
-        return {
-            message: 'Otp Code For Password Reset not sent to Email',
+            message: 'User not exist',
             data: {
                 success: false
             }
         }
+    }
+
+    try{
+        await auth.otp.verify(email, code);
     }catch(err){
-        console.log("Error occured on reset passwordResetByEmail", err);
+        throw otpError(err)
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+        userId,
+        { verified: true },
+        { new: true }
+    );
+
+    return {
+        message: 'Successfully verified',
+        data: {
+            success: true,
+        }
+    }
+}
+
+export const resendOtpToUserById = async (userId, email) => {
+    const user = await User.findById(userId);
+
+    if(!user){
+        return {
+            message: 'User not exist',
+            data: {
+                success: false
+            }
+        }
+    }
+
+    await auth.otp.send(email, {
+        subject: "Email verification for RedKalam",
+        html: code => `
+            <center><h3>Email verification for RedKalam (resent)</h3></center>
+            <p>
+                Your code sent again:
+                <center><h3>${code}</h3></center>
+            </p>
+            `
+    });
+
+    // const updateOtpCode = await User.findByIdAndUpdate(userId,
+    //     {otpCode: auth.otp.code},
+    //     {new: true}
+    // );
+
+
+    return {
+        message: 'Successfully resent',
+        data: {
+            success: true,
+        }
+    }
+}
+
+export const passwordResetByEmail = async (email) => {
+    const user = await User.findOne({email});
+    if (!user) return { message: "Otp Code For Password Reset sent to Email", data: { success: true } };
+
+    const otpSent = await auth.otp.send(email, {
+        subject: "Email verification for reset password by RedKalam",
+        html: code => `
+            <center><h3>Email verification for for reset password by RedKalam</h3></center>
+            <p>
+                Your code:
+                <center><h3>${code}</h3></center>
+            </p>
+        `
+    })
+
+    if(otpSent){
+        // user.otpCodeForPasswordChanging = auth.otp.code;
+        // await user.save();
+        return {
+            message: 'Otp Code For Password Reset sent to Email',
+            data: {
+                success: true
+            }
+        }
+    }
+
+    return {
+        message: 'Otp Code For Password Reset not sent to Email',
+        data: {
+            success: false
+        }
     }
 }
 
@@ -255,46 +219,27 @@ const RESET_TTL_SECONDS = 10 * 60;
 const resetKey = (token) => `reset:password:${crypto.createHash("sha256").update(token).digest("hex")}`;
 export const verifyUserByOtpCodeForPasswordChanging = async (email, otpCode) => {
     if (typeof email !== "string" || !["string", "number"].includes(typeof otpCode)) {
-            return { message: "Invalid request", data: { success: false } };
-        }
-    const normalizedEmail = email.trim().toLowerCase();
-    
-    try {
-        const user = await User.findOne({email: normalizedEmail}).select("_id");
-        if (!user) {
-            return { message: "Invalid OTP Code", data: { success: false } };
-        }
-
-        try{
-            await auth.otp.verify(email, otpCode);
-        }catch {
-            return { message: "Invalid OTP Code", data: { success: false } };
-        }
-
-        const resetToken = crypto.randomBytes(32).toString("hex");
-        await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
-
-        // user.allowedForPasswordChanging = true;
-        // await user.save();
-
-        return {
-            message: 'Successfully verified',
-            data: {
-                success: true,
-                passwordResetToken: resetToken
-            }
-        }
-
-    }catch(err){
-        console.log("Error occured on verifyUserByOtpCodeForPasswordChanging()", err);
-        return {
-            message: 'Error occured while verifying user by OTP code',
-            data: {
-                success: false
-            }
-        }
+        throw httpError(400, "Invalid request");
     }
-}
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({ email: normalizedEmail }).select("_id");
+    if (!user) throw httpError(400, "Invalid OTP Code");
+
+    try {
+        await auth.otp.verify(normalizedEmail, otpCode);
+    } catch (err) {
+        throw otpError(err); // wrong, expired or too many tries -> 400 "Invalid OTP Code"
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
+
+    return {
+        message: "Successfully verified",
+        data: { success: true, passwordResetToken: resetToken },
+    };
+};
 
 export const updatePasswordWithResetToken = async (resetToken, newPassword) => {
     if (typeof resetToken !== "string" || typeof newPassword !== "string" || newPassword.length < 8) {
