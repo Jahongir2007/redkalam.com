@@ -353,7 +353,7 @@ export const updateReadingTestByIdOnDB = async (readingId, adminId, updatedReadi
 
         // await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
 
-        const updateReadingTest = await saveNextTestVersion(ReadingTest, readingId, adminId, updatedReadingTestData, "draft");
+        const updateReadingTest = await saveNextTestVersion(ReadingTest, readingId, adminId, readingFields(updatedReadingTestData), "draft");
         // await updateReadingTest.save();
 
         // ACTIVITY LOGS OFF

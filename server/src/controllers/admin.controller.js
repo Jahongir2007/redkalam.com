@@ -233,7 +233,15 @@ export const getUpdatingReadingTest = async (req, res, next) => {
 export const updateReadingTest = async (req, res, next) => {
     try{
         const {adminId} = req.admin;
-        const {readingTestId, payload} = req.body;
+        const readingTestId = req.params.id;
+        const {payload} = req.body;
+
+        if (!mongoose.isValidObjectId(listeningTestId)) {
+            return res.status(400).json({ message: "Invalid test id", data: { success: false } });
+        }
+        if (!payload || typeof payload !== "object") {
+            return res.status(400).json({ message: "Test data is required", data: { success: false } });
+        }
 
         function isEmpty(value) {
             return typeof value !== "string" || value.trim() === "";
@@ -587,7 +595,15 @@ export const publishEditedListeningTest = async (req, res, next) => {
 export const saveEditedListeningTestDraft = async (req, res, next) => {
     try{
         const {adminId} = req.admin;
-        const {listeningTestId, payload} = req.body;
+        const listeningTestId = req.params.id;
+        const {payload} = req.body;
+
+        if (!mongoose.isValidObjectId(listeningTestId)) {
+            return res.status(400).json({ message: "Invalid test id", data: { success: false } });
+        }
+        if (!payload || typeof payload !== "object") {
+            return res.status(400).json({ message: "Test data is required", data: { success: false } });
+        }
     
         function isEmpty(value) {
             return typeof value !== "string" || value.trim() === "";
