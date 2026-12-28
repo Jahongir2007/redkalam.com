@@ -183,9 +183,7 @@ export const resendOtpToUserById = async (userId, email) => {
 
 export const passwordResetByEmail = async (email) => {
     const user = await User.findOne({email});
-    if (!user) {
-        throw httpError(400, "User with this email does not exists");
-    }
+    if (!user) return { message: "Otp Code For Password Reset sent to Email", data: { success: true } };
 
     const otpSent = await auth.otp.send(email, {
         subject: "Email verification for reset password by RedKalam",
