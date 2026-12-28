@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { redisConnection as redis } from "../config/redis.js";
 import { otpError } from "../errors/otp.error.js";
+import { httpError } from "../errors/http.error.js";
 
 const auth = new AuthVerify({});
 // import {resendApiKey} from "../../index.js";
@@ -23,7 +24,7 @@ export const getUserByEmailAndPassword = async (email, password) => {
 
     if (!user) {
         return {
-            message: 'Username or password is wrong',
+            message: 'Wrong email or password',
             data: {
                 success: false,
             }
@@ -43,7 +44,7 @@ export const getUserByEmailAndPassword = async (email, password) => {
 
     if (!correctPassword) {
         return {
-            message: 'Username or password is wrong',
+            message: 'Wrong email or password',
             data: {
                 success: false,
             }
@@ -183,12 +184,7 @@ export const resendOtpToUserById = async (userId, email) => {
 export const passwordResetByEmail = async (email) => {
     const user = await User.findOne({email});
     if (!user) {
-        return {
-            message: 'User not exist',
-            data: {
-                success: false
-            }
-        }
+        throw httpError(400, "User with this email does not exists");
     }
 
     const otpSent = await auth.otp.send(email, {
@@ -204,7 +200,7 @@ export const passwordResetByEmail = async (email) => {
 
     if(otpSent){
         // user.otpCodeForPasswordChanging = auth.otp.code;
-        await user.save();
+        // await user.save();
         return {
             message: 'Otp Code For Password Reset sent to Email',
             data: {
@@ -225,46 +221,27 @@ const RESET_TTL_SECONDS = 10 * 60;
 const resetKey = (token) => `reset:password:${crypto.createHash("sha256").update(token).digest("hex")}`;
 export const verifyUserByOtpCodeForPasswordChanging = async (email, otpCode) => {
     if (typeof email !== "string" || !["string", "number"].includes(typeof otpCode)) {
-            return { message: "Invalid request", data: { success: false } };
-        }
-    const normalizedEmail = email.trim().toLowerCase();
-    
-    try {
-        const user = await User.findOne({email: normalizedEmail}).select("_id");
-        if (!user) {
-            return { message: "Invalid OTP Code", data: { success: false } };
-        }
-
-        try{
-            await auth.otp.verify(email, otpCode);
-        }catch {
-            return { message: "Invalid OTP Code", data: { success: false } };
-        }
-
-        const resetToken = crypto.randomBytes(32).toString("hex");
-        await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
-
-        // user.allowedForPasswordChanging = true;
-        // await user.save();
-
-        return {
-            message: 'Successfully verified',
-            data: {
-                success: true,
-                passwordResetToken: resetToken
-            }
-        }
-
-    }catch(err){
-        console.log("Error occured on verifyUserByOtpCodeForPasswordChanging()", err);
-        return {
-            message: 'Error occured while verifying user by OTP code',
-            data: {
-                success: false
-            }
-        }
+        throw httpError(400, "Invalid request");
     }
-}
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({ email: normalizedEmail }).select("_id");
+    if (!user) throw httpError(400, "Invalid OTP Code");
+
+    try {
+        await auth.otp.verify(normalizedEmail, otpCode);
+    } catch (err) {
+        throw otpError(err); // wrong, expired or too many tries -> 400 "Invalid OTP Code"
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    await redis.set(resetKey(resetToken), user._id.toString(), "EX", RESET_TTL_SECONDS);
+
+    return {
+        message: "Successfully verified",
+        data: { success: true, passwordResetToken: resetToken },
+    };
+};
 
 export const updatePasswordWithResetToken = async (resetToken, newPassword) => {
     if (typeof resetToken !== "string" || typeof newPassword !== "string" || newPassword.length < 8) {

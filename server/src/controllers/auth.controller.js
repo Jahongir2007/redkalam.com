@@ -25,7 +25,7 @@ export const userLogin = async (req, res, next) => {
 
         const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
         if (!email || typeof password !== "string" || !password) {
-            return res.status(401).json({
+            return res.status(400).json({
                 message: "Email and password are required",
                 data: {
                     success: false,
@@ -50,7 +50,7 @@ export const userRegister = async (req, res, next) => {
         const {username, password} = req.body;
         const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
         if (!email || typeof password !== "string" || !password) {
-            return res.status(401).json({
+            return res.status(400).json({
                 message: "Email and password are required",
                 data: {
                     success: false,
@@ -99,13 +99,11 @@ export const userVerification = async (req, res, next) => {
             });
         }
 
-        if (!otpCode) {
-            return res.status(401).json(JSON.stringify({
-                message: "Email or/and OTP code is/are not filled",
-                data: {
-                    success: false,
-                }
-            }))
+        if (!["string", "number"].includes(typeof otpCode) || !String(otpCode).trim()) {
+            return res.status(400).json({
+                message: "OTP code is required",
+                data: { success: false },
+            });
         }
 
         const verifyUser = await verifyUserByOtpCode(userId, email, otpCode);
@@ -138,7 +136,7 @@ export const forgotPassword = async (req, res, next) => {
     try{
         const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
         if (!email) {
-            return res.status(401).json({
+            return res.status(400).json({
                 message: "Email is required",
                 data: {
                     success: false,
@@ -147,7 +145,7 @@ export const forgotPassword = async (req, res, next) => {
         }
         
         const passwordReset = await passwordResetByEmail(email);
-        console.log(passwordReset);
+        // console.log(passwordReset);
         return res.status(200).json(passwordReset);
     }catch(err){
         next(err);
@@ -156,31 +154,21 @@ export const forgotPassword = async (req, res, next) => {
 
 export const forgotPasswordOtpVerification = async (req, res, next) => {
     try {
-        const {otpCode} = req.body;
-         const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
-        if (!email || typeof password !== "string" || !password) {
-            return res.status(401).json({
-                message: "Email is required",
-                data: {
-                    success: false,
-                }
+        const { otpCode } = req.body;
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        if (!email || !otpCode) {
+            return res.status(400).json({
+                message: "Email and OTP code are required",
+                data: { success: false },
             });
         }
-        if (!otpCode) {
-            return res.status(401).json(JSON.stringify({
-                message: "OTP code is required",
-                data: {
-                    success: false,
-                }
-            }))
-        }
 
-        const verifyUserByOtpCode = await verifyUserByOtpCodeForPasswordChanging(email, otpCode);
-        return res.status(200).json(verifyUserByOtpCode);
-    }catch(err){
+        const result = await verifyUserByOtpCodeForPasswordChanging(email, otpCode);
+        return res.status(200).json(result);
+    } catch (err) {
         next(err);
     }
-}
+};
 
 export const resetPassword = async (req, res, next) => {
     try {
