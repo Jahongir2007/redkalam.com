@@ -8,8 +8,10 @@ import {
   BookOpen, 
   Headphones, 
   ShieldCheck, 
-  BarChart3, 
-  History, 
+  // ANALYTICS OFF
+  // BarChart3, 
+  // ACTIVITY LOGS OFF
+  // History, 
   PlusCircle,
   LogOut,
   Sparkles,
@@ -106,18 +108,20 @@ export default function InactivatedAdminPage() {
       icon: ShieldCheck,
       badge: "Restricted",
     },
-    {
-      title: "Platform Analytics",
-      description: "In-depth insights on user engagement, test completion rates, and system performance.",
-      icon: BarChart3,
-      badge: "Restricted",
-    },
-    {
-      title: "Activity Logs",
-      description: "Review audit trails, admin modifications, test updates, and real-time operations.",
-      icon: History,
-      badge: "Restricted",
-    },
+    // ANALYTICS OFF
+    // {
+    //   title: "Platform Analytics",
+    //   description: "In-depth insights on user engagement, test completion rates, and system performance.",
+    //   icon: BarChart3,
+    //   badge: "Restricted",
+    // },
+    // ACTIVITY LOGS OFF
+    // {
+    //   title: "Activity Logs",
+    //   description: "Review audit trails, admin modifications, test updates, and real-time operations.",
+    //   icon: History,
+    //   badge: "Restricted",
+    // },
   ];
 
   return (

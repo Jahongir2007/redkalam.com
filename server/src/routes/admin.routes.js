@@ -29,9 +29,9 @@ import {getAdminDashboard,
     toggleInactivationAdmin,
     softDeleteAdmin,
     searchAdmins,
-    getAnalyticsStats,
-    getActivityLogs,
-    searchActivityLogs,
+    // getAnalyticsStats, // ANALYTICS OFF
+    // getActivityLogs, // ACTIVITY LOGS OFF
+    // searchActivityLogs, // ACTIVITY LOGS OFF
     getReadingTestPreview,
     getListeningTestPreview
 } from "../controllers/admin.controller.js";
@@ -70,9 +70,11 @@ router.post('/admins', adminAuthMiddleware, requirePermission("people:manage"), 
 router.patch('/admin/activation/:id', adminAuthMiddleware, requirePermission("admins:toggle"), toggleInactivationAdmin);
 router.delete('/admin/:id', adminAuthMiddleware, requirePermission("people:manage"), softDeleteAdmin);
 router.get('/admins/search', adminAuthMiddleware, requirePermission("people:manage"), searchAdmins);
-router.get('/analytics', adminAuthMiddleware, requirePermission("people:manage"), getAnalyticsStats);
-router.get('/logs', adminAuthMiddleware, requirePermission("people:manage"), getActivityLogs);
-router.get('/logs/search', adminAuthMiddleware, requirePermission("people:manage"), searchActivityLogs);
+// ANALYTICS OFF
+// router.get('/analytics', adminAuthMiddleware, requirePermission("people:manage"), getAnalyticsStats);
+// ACTIVITY LOGS OFF
+// router.get('/logs', adminAuthMiddleware, requirePermission("people:manage"), getActivityLogs);
+// router.get('/logs/search', adminAuthMiddleware, requirePermission("people:manage"), searchActivityLogs);
 router.get('/reading/test/preview/:id', adminAuthMiddleware, getReadingTestPreview);
 router.get('/listening/test/preview/:id', adminAuthMiddleware, getListeningTestPreview);
 

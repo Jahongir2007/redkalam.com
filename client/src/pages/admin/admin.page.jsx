@@ -8,10 +8,13 @@ import {
   BookOpen, 
   Headphones, 
   ShieldCheck, 
-  BarChart3, 
-  History, 
+  // ANALYTICS OFF
+  // BarChart3, 
+  // ACTIVITY LOGS OFF
+  // History, 
   PlusCircle,
-  ArrowRight,
+  // ACTIVITY LOGS OFF
+  // ArrowRight,
   Crown,
   LogOut,
   Sparkles,
@@ -33,7 +36,8 @@ export default function SuperAdminDashboardPage() {
     const [readingTestCount, setReadingTestCount] = useState(0);
     const [listeningTestCount, setListeningTestCount] = useState(0);
     const [loadingData, setLoadingData] = useState(true);
-    const [activityLogs, setActivityLogs] = useState([]);
+    // ACTIVITY LOGS OFF
+    // const [activityLogs, setActivityLogs] = useState([]);
 
     // Redirect unauthenticated users safely inside an effect
     useEffect(() => {
@@ -80,39 +84,42 @@ export default function SuperAdminDashboardPage() {
         }
     }, [isAdminAuth]);
 
-    const formatActionText = (actionStr) => {
-        if (!actionStr) return "System Action";
-        return actionStr
-            .replace(/_/g, " ")
-            .replace(/\b\w/g, (char) => char.toUpperCase());
-    };
+    // ACTIVITY LOGS OFF
+    // const formatActionText = (actionStr) => {
+    //     if (!actionStr) return "System Action";
+    //     return actionStr
+    //         .replace(/_/g, " ")
+    //         .replace(/\b\w/g, (char) => char.toUpperCase());
+    // };
 
-    const fetchActivityLogs = async () => {
-        try{
-            const adminToken = localStorage.getItem("adminToken");
-            const PAGE_ACTIVITY_LOGS = 1;
-            const LIMIT_ACTIVITY_LOGS = 4;
-            const res = await fetch(`${serverHost}/api/admin/logs?page=${PAGE_ACTIVITY_LOGS}&limit=${LIMIT_ACTIVITY_LOGS}`, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${adminToken}`
-                }
-            });
+    // ACTIVITY LOGS OFF
+    // const fetchActivityLogs = async () => {
+    //     try{
+    //         const adminToken = localStorage.getItem("adminToken");
+    //         const PAGE_ACTIVITY_LOGS = 1;
+    //         const LIMIT_ACTIVITY_LOGS = 4;
+    //         const res = await fetch(`${serverHost}/api/admin/logs?page=${PAGE_ACTIVITY_LOGS}&limit=${LIMIT_ACTIVITY_LOGS}`, {
+    //             method: "GET",
+    //             headers: {
+    //                 "Content-Type": "application/json",
+    //                 "Authorization": `Bearer ${adminToken}`
+    //             }
+    //         });
+    //
+    //         const data = await res.json();
+    //         if(res.ok && data?.data?.activityLogs){
+    //             setActivityLogs(data?.data?.activityLogs);
+    //         }
+    //         console.log("Activity logs data:", data);
+    //     }catch(err){
+    //         console.error("Error on fetchActivityLogs:", err);
+    //     }
+    // }
 
-            const data = await res.json();
-            if(res.ok && data?.data?.activityLogs){
-                setActivityLogs(data?.data?.activityLogs);
-            }
-            console.log("Activity logs data:", data);
-        }catch(err){
-            console.error("Error on fetchActivityLogs:", err);
-        }
-    }
-
-    useEffect(() => {
-        if (adminCan("people:manage")) fetchActivityLogs();
-    }, []);
+    // ACTIVITY LOGS OFF
+    // useEffect(() => {
+    //     if (adminCan("people:manage")) fetchActivityLogs();
+    // }, []);
 
     // Logout Handler
     const handleLogout = async () => {
@@ -210,24 +217,26 @@ export default function SuperAdminDashboardPage() {
             badge: "Security",
             accentColor: "group-hover:border-purple-500/40"
         },
-        {
-            title: "Platform Analytics",
-            description: "In-depth insights on user engagement, test completion rates, and system performance.",
-            path: "/admin/analytics",
-            permission: "people:manage",
-            icon: BarChart3,
-            badge: "Insights",
-            accentColor: "group-hover:border-sky-500/40"
-        },
-        {
-            title: "Activity Logs",
-            description: "Review audit trails, admin modifications, test updates, and real-time operations.",
-            path: "/admin/logs",
-            permission: "people:manage",
-            icon: History,
-            badge: "Audit Trail",
-            accentColor: "group-hover:border-slate-400/40"
-        },
+        // ANALYTICS OFF
+        // {
+        //     title: "Platform Analytics",
+        //     description: "In-depth insights on user engagement, test completion rates, and system performance.",
+        //     path: "/admin/analytics",
+        //     permission: "people:manage",
+        //     icon: BarChart3,
+        //     badge: "Insights",
+        //     accentColor: "group-hover:border-sky-500/40"
+        // },
+        // ACTIVITY LOGS OFF
+        // {
+        //     title: "Activity Logs",
+        //     description: "Review audit trails, admin modifications, test updates, and real-time operations.",
+        //     path: "/admin/logs",
+        //     permission: "people:manage",
+        //     icon: History,
+        //     badge: "Audit Trail",
+        //     accentColor: "group-hover:border-slate-400/40"
+        // },
     ];
 
     let adminRole = "";
@@ -243,16 +252,17 @@ export default function SuperAdminDashboardPage() {
         console.error("Error on decoding admin token", err);
     }
 
-    const formatDateTime = (date) => {
-        return new Intl.DateTimeFormat('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
-        }).format(new Date(date));
-    };
+    // ACTIVITY LOGS OFF
+    // const formatDateTime = (date) => {
+    //     return new Intl.DateTimeFormat('en-US', {
+    //         year: 'numeric',
+    //         month: 'short',
+    //         day: 'numeric',
+    //         hour: 'numeric',
+    //         minute: '2-digit',
+    //         hour12: true,
+    //     }).format(new Date(date));
+    // };
 
     return (
         <div className="min-h-screen bg-slate-50/60 text-slate-900 pb-20 antialiased selection:bg-amber-100 selection:text-amber-900">
@@ -444,6 +454,7 @@ export default function SuperAdminDashboardPage() {
                 </section>
 
                 {/* Audit & Logs Preview */}
+                {/* ACTIVITY LOGS OFF
                 {adminCan("people:manage") && (
                 <section className="space-y-4">
                     <div className="flex items-center justify-between">
@@ -489,6 +500,7 @@ export default function SuperAdminDashboardPage() {
                     </Card>
                 </section>
                 )}
+                */}
             </main>
         </div>
     );
