@@ -18,6 +18,28 @@ import { httpError } from "../errors/http.error.js";
 const auth = new AuthVerify();
 const redis = redisConnection;
 
+const saveNextTestVersion = async (Model, id, adminId, fields, status) => {
+    const current = await Model.findById(id).select("testId").lean();
+    if (!current) throw httpError(404, "Test not found");
+
+    const latest = await Model.findOne({ testId: current.testId }).sort({ version: -1 }).select("version isDeleted").lean();
+    if (latest.isDeleted) throw httpError(404, "Test not found");
+
+    let next;
+    try {
+        next = await Model.create({ ...fields, testId: current.testId, version: latest.version + 1, status, createdBy: adminId, updatedBy: adminId });
+    } catch (err) {
+        if (err?.code === 11000) throw httpError(409, "This test was just changed by someone else. Reload it and try again.");
+        throw err;
+    }
+
+    await Model.updateMany({ testId: current.testId, _id: { $ne: next._id } }, { isLatestVersion: false });
+    return next;
+};
+
+const readingFields = ({ title, passages, questionGroups, questionsCount }) => ({ title, passages, questionGroups, questionsCount });
+const listeningFields = ({ title, youtubeUrl, parts, questionGroups, questionsCount }) => ({ title, youtubeUrl, parts, questionGroups, questionsCount });
+
 export const registerNewAdminToDB = async (username, email, password, role) => {
     try {
 
@@ -327,20 +349,12 @@ export const updateReadingTestByIdOnDB = async (readingId, adminId, updatedReadi
         //     {new: true,  runValidators: true}
         // ).lean();
         
-        const readingTest = await ReadingTest.findById(readingId).select("version")
+        // const readingTest = await ReadingTest.findById(readingId).select("version")
 
-        await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
+        // await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
 
-        const updateReadingTest = new ReadingTest({ 
-            title: updatedReadingTestData.title, 
-            passages: updatedReadingTestData.passages,  
-            questionGroups: updatedReadingTestData.questionGroups,
-            createdBy: adminId, 
-            status: 'draft', 
-            version: readingTest.version + 1, 
-            updatedBy: adminId 
-        });
-        await updateReadingTest.save();
+        const updateReadingTest = await saveNextTestVersion(ReadingTest, readingId, adminId, updatedReadingTestData, "draft");
+        // await updateReadingTest.save();
 
         // ACTIVITY LOGS OFF
         // const activityLog = new ActivityLog({
@@ -371,6 +385,7 @@ export const updateReadingTestByIdOnDB = async (readingId, adminId, updatedReadi
         }
     }catch(err){
         console.error(`Error occured while update the reading test id=${readingId}`, err);
+        if(err.status) throw err;
         return {
             message: "Error occured while updating the reading test",
             data: {
@@ -498,19 +513,11 @@ export const publishUpdatedReadingTestOnDB = async (readingId, adminId, updatedR
         //     {new: true,  runValidators: true}
         // ).lean();
 
-        const readingTest = await ReadingTest.findById(readingId).select("version");
-        await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
+        // const readingTest = await ReadingTest.findById(readingId).select("version");
+        // await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
 
-        const updatePublishReadingTest = new ReadingTest({ 
-            title: updatedReadingTestData.title,
-            passages: updatedReadingTestData.passages,
-            questionGroups: updatedReadingTestData.questionGroups,
-            createdBy: adminId,
-            status: 'published', 
-            version: readingTest.version + 1, 
-            updatedBy: adminId 
-        });
-        await updatePublishReadingTest.save();
+        const updatePublishReadingTest = await saveNextTestVersion(ReadingTest, readingId, adminId, updatedReadingTestData, "published");
+        // await updatePublishReadingTest.save();
 
         if(!updatePublishReadingTest){
             return {
@@ -542,6 +549,7 @@ export const publishUpdatedReadingTestOnDB = async (readingId, adminId, updatedR
         }
     }catch(err){
         console.error("Error occured while publishing updated reading test", err);
+        if(err.status) throw err;
         return {
             message: "Error occured while publishing updated reading test",
             data: {
@@ -826,13 +834,12 @@ export const publishUpdatedListeningTestOnDB = async (listeningId, adminId, upda
             };
         }
 
-        await ListeningTest.updateMany(
-            { testId: updatedListeningTestData.testId, },
-            { isLatestVersion: false }
-        );
+        // await ListeningTest.updateMany(
+        //     { testId: updatedListeningTestData.testId, },
+        //     { isLatestVersion: false }
+        // );
 
-        const updatePublishListeningTest = new ListeningTest({ ...updatedListeningTestData, createdBy: adminId, status: 'published', version: updatedListeningTestData.version + 1, updatedBy: adminId });
-        await updatePublishListeningTest.save();
+        const updatePublishListeningTest = await saveNextTestVersion(ListeningTest, listeningId, adminId, listeningFields(updatedListeningTestData), "published");
 
         // ACTIVITY LOGS OFF
         // const activityLog = new ActivityLog({
@@ -855,6 +862,7 @@ export const publishUpdatedListeningTestOnDB = async (listeningId, adminId, upda
         }
     } catch (err) {
         console.error("Error occurred while publishing updated listening test:", err);
+        if(err.status) throw err;
         return {
             message: "Error occurred while publishing updated listening test",
             data: {
@@ -875,13 +883,13 @@ export const updateListeningTestByIdOnDB = async (listeningId, adminId, updatedL
             };
         }
 
-        await ListeningTest.updateMany(
-            { testId: updatedListeningTestData.testId, },
-            { isLatestVersion: false }
-        );
+        // await ListeningTest.updateMany(
+        //     { testId: updatedListeningTestData.testId, },
+        //     { isLatestVersion: false }
+        // );
 
-        const updateListeningTest = new ListeningTest({ ...updatedListeningTestData, createdBy: adminId, status: 'draft', version: updatedListeningTestData.version + 1, updatedBy: adminId });
-        await updateListeningTest.save();
+        const updateListeningTest = await saveNextTestVersion(ListeningTest, listeningId, adminId, listeningFields(updatedListeningTestData), "draft");
+        // await updateListeningTest.save();
 
         // ACTIVITY LOGS OFF
         // const activityLog = new ActivityLog({
@@ -904,6 +912,7 @@ export const updateListeningTestByIdOnDB = async (listeningId, adminId, updatedL
         }
     } catch (err) {
         console.error("Error occurred while updating listening test:", err);
+        if (err.status) throw err;
         return {
             message: "Error occurred while updating listening test",
             data: {
