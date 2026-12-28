@@ -40,8 +40,10 @@ import BannedUserDashboard from "./pages/banneduser.page.jsx";
 import ManageAdminsPage from "./pages/admin/admins.page.jsx";
 import AddNewAdminPage from "./pages/admin/newadmin.page.jsx";
 import InactivatedAdminPage from "./pages/admin/inactivateadmin.page.jsx";
-import ManagePlatformAnalyticsPage from "./pages/admin/analytics.page.jsx";
-import ManageLogsPage from "./pages/admin/logs.page.jsx";
+// ANALYTICS OFF
+// import ManagePlatformAnalyticsPage from "./pages/admin/analytics.page.jsx";
+// ACTIVITY LOGS OFF
+// import ManageLogsPage from "./pages/admin/logs.page.jsx";
 import PreviewReadingTest from "./pages/admin/readingtestpreview.page.jsx";
 import PreviewListeningTest from "./pages/admin/listeningtestpreview.page.jsx";
 import { requireAdminPermission } from "./components/ui/admin.guard.jsx";
@@ -88,8 +90,10 @@ const routes = {
     "/admin/admins": requireAdminPermission(ManageAdminsPage, "people:manage"),
     "/admin/admin/create": requireAdminPermission(AddNewAdminPage, "people:manage"),
     "/inactivated": InactivatedAdminPage,
-    "/admin/analytics": requireAdminPermission(ManagePlatformAnalyticsPage, "people:manage"),
-    "/admin/logs": requireAdminPermission(ManageLogsPage, "people:manage"),
+    // ANALYTICS OFF
+    // "/admin/analytics": requireAdminPermission(ManagePlatformAnalyticsPage, "people:manage"),
+    // ACTIVITY LOGS OFF
+    // "/admin/logs": requireAdminPermission(ManageLogsPage, "people:manage"),
     "/admin/reading/preview": PreviewReadingTest,
     "/admin/listening/preview": PreviewListeningTest,
 };

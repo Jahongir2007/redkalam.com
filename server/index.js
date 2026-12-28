@@ -19,9 +19,10 @@ import {Server} from "socket.io";
 import {subscriber} from "./src/config/redispubsub.js";
 import adminRouter from "./src/routes/admin.routes.js";
 
-import { startAnalyticsSessionCleanupScheduler } from "./src/scheduler/analyticssessioncleanup.scheduler.js";
-import "./src/workers/analyticssessioncleanup.worker.js";
-import "./src/workers/analytics.worker.js";
+// ANALYTICS OFF: analytics is turned off for now. To turn it back on, search the code for "ANALYTICS OFF".
+// import { startAnalyticsSessionCleanupScheduler } from "./src/scheduler/analyticssessioncleanup.scheduler.js";
+// import "./src/workers/analyticssessioncleanup.worker.js";
+// import "./src/workers/analytics.worker.js";
 import cookieParser from "cookie-parser";
 import metrics from "./src/services/metrics.service.js";
 import { metricsMiddleware } from "./src/middlewares/metrics.middleware.js";
@@ -156,10 +157,11 @@ const startServer = async () => {
         // 1. Connect MongoDB
         await dbConnection();
 
-        // 2. Start BullMQ scheduler
-        await startAnalyticsSessionCleanupScheduler();
-
-        console.log("Analytics session scheduler initialized");
+        // ANALYTICS OFF
+        // // 2. Start BullMQ scheduler
+        // await startAnalyticsSessionCleanupScheduler();
+        //
+        // console.log("Analytics session scheduler initialized");
 
         console.log("Application initialized successfully");
 

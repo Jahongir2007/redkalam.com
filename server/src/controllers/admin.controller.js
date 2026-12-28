@@ -25,9 +25,9 @@ import {
     toggleInactivationAdminOnDB,
     softDeleteAdminOnDB,
     searchAdminsFromDB,
-    getAnalyticsStatsFromDB,
-    getActivityLogsFromDB,
-    searchActivityLogFromDB,
+    // getAnalyticsStatsFromDB, // ANALYTICS OFF
+    // getActivityLogsFromDB, // ACTIVITY LOGS OFF
+    // searchActivityLogFromDB, // ACTIVITY LOGS OFF
     getReadingTestPreviewFromDB,
     getListeningTestPreviewFromDB
     } from '../services/admin.service.js';
@@ -848,55 +848,58 @@ export const searchAdmins = async (req, res, next) => {
     }
 }
 
-export const getAnalyticsStats = async (req, res, next) => {
-    try{
-        const {range} = req.query;
-        const refreshing = req.query.refreshing === "true";
+// ANALYTICS OFF
+// export const getAnalyticsStats = async (req, res, next) => {
+//     try{
+//         const {range} = req.query;
+//         const refreshing = req.query.refreshing === "true";
+//
+//         if(!range){
+//             return res.json({
+//                 message: "Range is empty"
+//             });
+//         }
+//
+//         const analyticsResult = await getAnalyticsStatsFromDB(range, refreshing);
+//         return res.json(analyticsResult);
+//     }catch(err){
+//         next(err);
+//     }
+// }
 
-        if(!range){
-            return res.json({
-                message: "Range is empty"
-            });
-        }
+// ACTIVITY LOGS OFF
+// export const getActivityLogs = async (req, res, next) => {
+//     try{
+//         const page = Math.max(1, parseInt(req.query.page) || 1);
+//         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
+//         const {adminId} = req.admin;
+//         const refreshing = req.query.refreshing === "true";
+//         console.log("Refreshing in controller", refreshing);
+//         const activityLogs = await getActivityLogsFromDB(adminId, page, limit, refreshing);
+//         return res.json(activityLogs);
+//     }catch(err){
+//         next(err);
+//     }
+// }
 
-        const analyticsResult = await getAnalyticsStatsFromDB(range, refreshing);
-        return res.json(analyticsResult);
-    }catch(err){
-        next(err);
-    }
-}
-
-export const getActivityLogs = async (req, res, next) => {
-    try{
-        const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
-        const {adminId} = req.admin;
-        const refreshing = req.query.refreshing === "true";
-        console.log("Refreshing in controller", refreshing);
-        const activityLogs = await getActivityLogsFromDB(adminId, page, limit, refreshing);
-        return res.json(activityLogs);
-    }catch(err){
-        next(err);
-    }
-}
-
-export const searchActivityLogs = async (req, res, next) => {
-    try{
-        const {adminId} = req.admin;
-        const q = cleanSearchQuery(req.query.q);
-        const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
-
-        if(!q){
-            return res.json([]);
-        }
-
-        const searchResult = await searchActivityLogFromDB(adminId, q, page, limit);
-        return res.json(searchResult);
-    }catch(err){
-        next(err);
-    }
-}
+// ACTIVITY LOGS OFF
+// export const searchActivityLogs = async (req, res, next) => {
+//     try{
+//         const {adminId} = req.admin;
+//         const q = cleanSearchQuery(req.query.q);
+//         const page = Math.max(1, parseInt(req.query.page) || 1);
+//         const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 10));
+//
+//         if(!q){
+//             return res.json([]);
+//         }
+//
+//         const searchResult = await searchActivityLogFromDB(adminId, q, page, limit);
+//         return res.json(searchResult);
+//     }catch(err){
+//         next(err);
+//     }
+// }
 
 export const getReadingTestPreview = async (req, res, next) => {
     try{

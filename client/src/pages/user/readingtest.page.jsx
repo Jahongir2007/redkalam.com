@@ -118,42 +118,43 @@ export default function ReadingTestPage() {
     };
   }, [testSubmitted, registerViolation]);
 
-  const initializeAnalytics = async () => {
-    try {
-      console.log(
-        "[Frontend] Initializing analytics session..."
-      );
-
-      const userToken = localStorage.getItem("userToken") ?? 'unknown';
-      const res = await fetch(`${serverHost}/api/user/analytics/session`, {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${userToken}`
-        }
-      });
-
-      const data = await res.json();
-
-      console.log(
-        "[Frontend] Analytics session initialized:",
-        data
-      );
-
-      if (!res.ok) {
-        throw new Error(
-          data?.message ||
-          "Failed to initialize analytics session"
-        );
-      }
-    } catch (error) {
-      console.error(
-        "Failed to initialize analytics session:",
-        error
-      );
-    }
-  };
+  // ANALYTICS OFF
+  // const initializeAnalytics = async () => {
+  //   try {
+  //     console.log(
+  //       "[Frontend] Initializing analytics session..."
+  //     );
+  //
+  //     const userToken = localStorage.getItem("userToken") ?? 'unknown';
+  //     const res = await fetch(`${serverHost}/api/user/analytics/session`, {
+  //       method: "GET",
+  //       credentials: "include",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         "Authorization": `Bearer ${userToken}`
+  //       }
+  //     });
+  //
+  //     const data = await res.json();
+  //
+  //     console.log(
+  //       "[Frontend] Analytics session initialized:",
+  //       data
+  //     );
+  //
+  //     if (!res.ok) {
+  //       throw new Error(
+  //         data?.message ||
+  //         "Failed to initialize analytics session"
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error(
+  //       "Failed to initialize analytics session:",
+  //       error
+  //     );
+  //   }
+  // };
 
   // 1. Fetch test payload from API
   const fetchReadingTest = async () => {
@@ -190,7 +191,8 @@ export default function ReadingTestPage() {
   useEffect(() => {
     const initialize = async () => {
         try {
-            await initializeAnalytics();
+            // ANALYTICS OFF
+            // await initializeAnalytics();
 
             await fetchReadingTest();
         } catch (error) {

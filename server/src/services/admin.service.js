@@ -2,12 +2,14 @@ import {Admin} from '../models/admin.model.js';
 import {Essay} from '../models/essay.model.js';
 import {User} from '../models/user.model.js';
 import {ReadingTest} from '../models/reading.model.js';
-import {ActivityLog} from '../models/activitylog.model.js';
+// ACTIVITY LOGS OFF
+// import {ActivityLog} from '../models/activitylog.model.js';
 import {ListeningTest} from '../models/listening.model.js';
 import AuthVerify from 'auth-verify';
 import jwt from 'jsonwebtoken';
 import { redisConnection } from '../../src/config/redis.js';
-import { getUserMetrics, getDateRange, getAverageSessionDuration, getTestCompletionRate, getAverageIELTSBandScores } from '../helpers/analyticsevent.helper.js';
+// ANALYTICS OFF
+// import { getUserMetrics, getDateRange, getAverageSessionDuration, getTestCompletionRate, getAverageIELTSBandScores } from '../helpers/analyticsevent.helper.js';
 import metricsService from './metrics.service.js';
 import { ROLE_PERMISSIONS } from '../constants/adminpremissions.js';
 import { escapeRegex } from '../helpers/search.helper.js';
@@ -140,14 +142,15 @@ export const saveDraftReadingTestToDB = async (adminId, testData) => {
             const draftTest = new ReadingTest({ ...testData, createdBy: adminId, status: 'draft', testId: customTestId, version: 1 });
             await draftTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: "save_draft_reading_test_version_1",
-                resourceType: "ReadingTest",
-                resourceId: draftTest._id
-            });
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: "save_draft_reading_test_version_1",
+            //     resourceType: "ReadingTest",
+            //     resourceId: draftTest._id
+            // });
+            // await activityLog.save();
 
             return { 
                 message: "Draft reading test saved successfully", 
@@ -161,14 +164,15 @@ export const saveDraftReadingTestToDB = async (adminId, testData) => {
             const draftTest = new ReadingTest({ ...testData, createdBy: adminId, status: 'draft', testId: `${lastTestId}`, version: Number(lastTestVersion) + 1 });
             await draftTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: `save_draft_reading_test_version_${Number(lastTestVersion) + 1}`,
-                resourceType: "ReadingTest",
-                resourceId: draftTest._id
-            });
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: `save_draft_reading_test_version_${Number(lastTestVersion) + 1}`,
+            //     resourceType: "ReadingTest",
+            //     resourceId: draftTest._id
+            // });
+            // await activityLog.save();
 
             return { 
                 message: "Draft reading test saved successfully", 
@@ -328,15 +332,16 @@ export const updateReadingTestByIdOnDB = async (readingId, adminId, updatedReadi
         const updateReadingTest = new ReadingTest({ ...updatedReadingTestData, createdBy: adminId, status: 'draft', version: updatedReadingTestData.version + 1, updatedBy: adminId });
         await updateReadingTest.save();
 
-        const activityLog = new ActivityLog({
-            admin: adminId,
-            role: admin.role,
-            action: `save_draft_reading_test_version_${Number(updateReadingTest.version) + 1}`,
-            resourceType: "ReadingTest",
-            resourceId: updateReadingTest._id
-        });
-
-        await activityLog.save();
+        // ACTIVITY LOGS OFF
+        // const activityLog = new ActivityLog({
+        //     admin: adminId,
+        //     role: admin.role,
+        //     action: `save_draft_reading_test_version_${Number(updateReadingTest.version) + 1}`,
+        //     resourceType: "ReadingTest",
+        //     resourceId: updateReadingTest._id
+        // });
+        //
+        // await activityLog.save();
         // if(!updateReadingTest){
         //     return {
         //         message: "Reading test with this id not found",
@@ -399,14 +404,15 @@ export const publishReadingTestToDB = async (adminId, testData) => {
             const publishedTest = new ReadingTest({ ...testData, createdBy: adminId, status: 'published', testId: customTestId, version: 1 });
             await publishedTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: "publish_reading_test_version_1",
-                resourceType: "ReadingTest",
-                resourceId: publishedTest._id
-            });
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: "publish_reading_test_version_1",
+            //     resourceType: "ReadingTest",
+            //     resourceId: publishedTest._id
+            // });
+            // await activityLog.save();
 
             return { 
                 message: "Published reading test saved successfully", 
@@ -420,14 +426,15 @@ export const publishReadingTestToDB = async (adminId, testData) => {
             const publishedTest = new ReadingTest({ ...testData, createdBy: adminId, status: 'published', testId: `${lastTestId}`, version: Number(lastTestVersion) + 1 });
             await publishedTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: `publish_reading_test_version_${Number(lastTestVersion) + 1}`,
-                resourceType: "ReadingTest",
-                resourceId: publishedTest._id
-            });
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: `publish_reading_test_version_${Number(lastTestVersion) + 1}`,
+            //     resourceType: "ReadingTest",
+            //     resourceId: publishedTest._id
+            // });
+            // await activityLog.save();
 
             return { 
                 message: "Published reading test saved successfully", 
@@ -438,14 +445,15 @@ export const publishReadingTestToDB = async (adminId, testData) => {
         const publishedTest = new ReadingTest({ ...testData, createdBy: adminId, status: 'published' });
         await publishedTest.save();
 
-        const activityLog = new ActivityLog({
-            admin: adminId,
-            role: admin.role,
-            action: "publish_reading_test",
-            resourceType: "ReadingTest",
-            resourceId: publishedTest._id
-        });
-        await activityLog.save();
+        // ACTIVITY LOGS OFF
+        // const activityLog = new ActivityLog({
+        //     admin: adminId,
+        //     role: admin.role,
+        //     action: "publish_reading_test",
+        //     resourceType: "ReadingTest",
+        //     resourceId: publishedTest._id
+        // });
+        // await activityLog.save();
 
         return {
             message: "Reading test successfully published",
@@ -494,14 +502,15 @@ export const publishUpdatedReadingTestOnDB = async (readingId, adminId, updatedR
             }
         }
 
-        const activityLog = new ActivityLog({
-            admin: adminId,
-            role: admin.role,
-            action: "publish_updated_reading_test",
-            resourceType: "ReadingTest",
-            resourceId: updatePublishReadingTest._id
-        });
-        await activityLog.save();
+        // ACTIVITY LOGS OFF
+        // const activityLog = new ActivityLog({
+        //     admin: adminId,
+        //     role: admin.role,
+        //     action: "publish_updated_reading_test",
+        //     resourceType: "ReadingTest",
+        //     resourceId: updatePublishReadingTest._id
+        // });
+        // await activityLog.save();
 
         return {
             message: "Updated reading test successfully published",
@@ -555,15 +564,16 @@ export const saveDraftListeningTestToDB = async (adminId, testData) => {
             const draftTest = new ListeningTest({ ...testData, createdBy: adminId, status: 'draft', testId: customTestId, version: 1 });
             await draftTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: "save_draft_listening_test_version_1",
-                resourceType: "ListeningTest",
-                resourceId: draftTest._id
-            });
-
-            await activityLog.save();  
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: "save_draft_listening_test_version_1",
+            //     resourceType: "ListeningTest",
+            //     resourceId: draftTest._id
+            // });
+            //
+            // await activityLog.save();  
 
             return {
                 message: "Draft listening test saved successfully",
@@ -581,15 +591,16 @@ export const saveDraftListeningTestToDB = async (adminId, testData) => {
             const draftTest = new ListeningTest({ ...testData, createdBy: adminId, status: 'draft', testId: `${lastTestId}`, version: Number(lastTestVersion) + 1 });
             await draftTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: `save_draft_listening_test_version_${Number(lastTestVersion) + 1}`,
-                resourceType: "ListeningTest",
-                resourceId: draftTest._id
-            });
-
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: `save_draft_listening_test_version_${Number(lastTestVersion) + 1}`,
+            //     resourceType: "ListeningTest",
+            //     resourceId: draftTest._id
+            // });
+            //
+            // await activityLog.save();
 
             return {
                 message: "Draft listening test saved successfully",
@@ -728,14 +739,15 @@ export const publishListeningTestToDB = async (adminId, testData) => {
             const publishedTest = new ListeningTest({ ...testData, createdBy: adminId, status: 'published', testId: customTestId, version: 1 });
             await publishedTest.save();
             
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: "publish_listening_test_version_1",
-                resourceType: "ListeningTest",
-                resourceId: publishedTest._id
-            });
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: "publish_listening_test_version_1",
+            //     resourceType: "ListeningTest",
+            //     resourceId: publishedTest._id
+            // });
+            // await activityLog.save();
 
             return {
                 message: "Listening test successfully published",
@@ -753,14 +765,15 @@ export const publishListeningTestToDB = async (adminId, testData) => {
             const publishedTest = new ListeningTest({ ...testData, createdBy: adminId, status: 'published', testId: `${lastTestId}`, version: Number(lastTestVersion) + 1 });
             await publishedTest.save();
 
-            const activityLog = new ActivityLog({
-                admin: adminId,
-                role: admin.role,
-                action: `publish_listening_test_version_${Number(lastTestVersion) + 1}`,    
-                resourceType: "ListeningTest",
-                resourceId: publishedTest._id
-            });
-            await activityLog.save();
+            // ACTIVITY LOGS OFF
+            // const activityLog = new ActivityLog({
+            //     admin: adminId,
+            //     role: admin.role,
+            //     action: `publish_listening_test_version_${Number(lastTestVersion) + 1}`,    
+            //     resourceType: "ListeningTest",
+            //     resourceId: publishedTest._id
+            // });
+            // await activityLog.save();
             
             return {
                 message: "Listening test successfully published",
@@ -802,14 +815,15 @@ export const publishUpdatedListeningTestOnDB = async (listeningId, adminId, upda
         const updatePublishListeningTest = new ListeningTest({ ...updatedListeningTestData, createdBy: adminId, status: 'published', version: updatedListeningTestData.version + 1, updatedBy: adminId });
         await updatePublishListeningTest.save();
 
-        const activityLog = new ActivityLog({
-            admin: adminId,
-            role: admin.role,
-            action: `publish_updated_listening_test_version_${Number(updatedListeningTestData.version) + 1}`,
-            resourceType: "ListeningTest",
-            resourceId: updatePublishListeningTest._id
-        });
-        await activityLog.save(); 
+        // ACTIVITY LOGS OFF
+        // const activityLog = new ActivityLog({
+        //     admin: adminId,
+        //     role: admin.role,
+        //     action: `publish_updated_listening_test_version_${Number(updatedListeningTestData.version) + 1}`,
+        //     resourceType: "ListeningTest",
+        //     resourceId: updatePublishListeningTest._id
+        // });
+        // await activityLog.save(); 
 
         return {
             message: "Updated listening test successfully published",
@@ -850,14 +864,15 @@ export const updateListeningTestByIdOnDB = async (listeningId, adminId, updatedL
         const updateListeningTest = new ListeningTest({ ...updatedListeningTestData, createdBy: adminId, status: 'draft', version: updatedListeningTestData.version + 1, updatedBy: adminId });
         await updateListeningTest.save();
 
-        const activityLog = new ActivityLog({
-            admin: adminId,
-            role: admin.role,
-            action: `save_draft_listening_test_version_${Number(updatedListeningTestData.version) + 1}`,
-            resourceType: "ListeningTest",
-            resourceId: updateListeningTest._id
-        });
-        await activityLog.save();
+        // ACTIVITY LOGS OFF
+        // const activityLog = new ActivityLog({
+        //     admin: adminId,
+        //     role: admin.role,
+        //     action: `save_draft_listening_test_version_${Number(updatedListeningTestData.version) + 1}`,
+        //     resourceType: "ListeningTest",
+        //     resourceId: updateListeningTest._id
+        // });
+        // await activityLog.save();
 
         return {
             message: "Listening test successfully updated",
@@ -1480,246 +1495,249 @@ export const searchAdminsFromDB = async (searchQuery, page, limit) => {
     }
 };
 
-export const getAnalyticsStatsFromDB = async (range, refreshing = false) => {
-    try{
-        const cacheKey = `admin:analytics`;
-        if(refreshing){
-            await redis.del(cacheKey);
-        }
-        const cachedData = await redis.get(cacheKey);
-        if (cachedData) {
-            return JSON.parse(cachedData);
-        }
+// ANALYTICS OFF
+// export const getAnalyticsStatsFromDB = async (range, refreshing = false) => {
+//     try{
+//         const cacheKey = `admin:analytics`;
+//         if(refreshing){
+//             await redis.del(cacheKey);
+//         }
+//         const cachedData = await redis.get(cacheKey);
+//         if (cachedData) {
+//             return JSON.parse(cachedData);
+//         }
+//
+//          const {
+//             startDate,
+//             endDate,
+//             previousStartDate,
+//             previousEndDate,
+//         } = getDateRange(range);
+//
+//         const currentMetrics = await getUserMetrics(
+//             startDate,
+//             endDate
+//         );
+//
+//         const previousMetrics = await getUserMetrics(
+//             previousStartDate,
+//             previousEndDate
+//         );
+//
+//         const engagementGrowth =
+//             previousMetrics.activeUsers === 0
+//                 ? 0
+//                 : (
+//                     (
+//                         currentMetrics.activeUsers -
+//                         previousMetrics.activeUsers
+//                     ) /
+//                     previousMetrics.activeUsers
+//                 ) * 100;
+//
+//         const testCompletionRate = await getTestCompletionRate(range);
+//         const averageBandScore = await getAverageIELTSBandScores(range);
+//
+//         const serverMetrics = metricsService.getMetrics();
+//
+//         await redis.set(cacheKey, JSON.stringify({
+//            message: "Analytics stats retrieved successfully",
+//
+//             data: {
+//                 success: true,
+//
+//                 current: currentMetrics,
+//
+//                 previous: previousMetrics,
+//
+//                 engagementGrowth: Number(
+//                     engagementGrowth.toFixed(2)
+//                 ),
+//
+//                 averageSessionDuration: (await getAverageSessionDuration()).averageDurationFormatted,
+//
+//                 completionRate: Number(testCompletionRate[0]?.completionRate.toFixed(2)) ?? 0,
+//                 totalCompleted: Number(testCompletionRate[0]?.totalCompleted) ?? 0,
+//
+//                 readingAverageBandScore: Number(averageBandScore?.readingResult?.averageBandScore.toFixed(1)),
+//                 listeningAverageBandScore: Number(averageBandScore?.listeningResult?.averageBandScore.toFixed(1)),
+//                 writingAverageBandScore: Number(averageBandScore?.writingResult?.averageBandScore.toFixed(1)),
+//                 overallAverageResult: Number(averageBandScore?.overallAverageResult.toFixed(1)),
+//
+//                 server: serverMetrics
+//             },
+//         }), "EX", 300);
+//
+//         return {
+//             message: "Analytics stats retrieved successfully",
+//
+//             data: {
+//                 success: true,
+//
+//                 current: currentMetrics,
+//
+//                 previous: previousMetrics,
+//
+//                 engagementGrowth: Number(
+//                     engagementGrowth.toFixed(2)
+//                 ),
+//
+//                 averageSessionDuration: (await getAverageSessionDuration()).averageDurationFormatted,
+//
+//                 completionRate: Number(testCompletionRate[0]?.completionRate.toFixed(2)) ?? 0,
+//                 totalCompleted: Number(testCompletionRate[0]?.totalCompleted) ?? 0,
+//
+//                 readingAverageBandScore: Number(averageBandScore?.readingResult?.averageBandScore.toFixed(1)),
+//                 listeningAverageBandScore: Number(averageBandScore?.listeningResult?.averageBandScore.toFixed(1)),
+//                 writingAverageBandScore: Number(averageBandScore?.writingResult?.averageBandScore.toFixed(1)),
+//                 overallAverageResult: Number(averageBandScore?.overallAverageResult.toFixed(1)),
+//
+//                 server: serverMetrics
+//             },
+//         };
+//     }catch(err){
+//         console.error("Error on getAnalyticsFromDB:", err);
+//         return {
+//             message: "Error occurred while getting analytics stats",
+//             data: {
+//                 success: false
+//             }
+//         }
+//     }
+// }
 
-         const {
-            startDate,
-            endDate,
-            previousStartDate,
-            previousEndDate,
-        } = getDateRange(range);
+// ACTIVITY LOGS OFF
+// export const getActivityLogsFromDB = async (adminId, page, limit, refreshing = false) => {
+//     try{
+//         const cacheKey = `admin:activityLogs:page=${page}:limit=${limit}`;
+//         console.log(refreshing)
+//         if(refreshing){
+//             await redis.del(cacheKey)
+//         }
+//         const cachedData = await redis.get(cacheKey);
+//         if (cachedData) {
+//             return JSON.parse(cachedData);
+//         }
+//
+//         const [admin, activityLogs] = await Promise.all([
+//             Admin.findOne({_id: adminId, isDeleted: false, isActive: true}).lean(),
+//             ActivityLog.find({}).sort({ createdAt: -1 })
+//                 .skip((page - 1) * limit)
+//                 .limit(limit)
+//                 .lean()
+//         ]);
+//
+//         if(!admin){
+//             return{
+//                 message: "Admin not found",
+//                 data: {
+//                     success: false
+//                 }
+//             }
+//         }
+//
+//         if(activityLogs.length === 0){
+//             return{
+//                 message: "Activity logs not found",
+//                 data: {
+//                     success: false
+//                 }
+//             }
+//         }
+//
+//         await redis.set(cacheKey, JSON.stringify({
+//             message: "Activity logs found successfully",
+//             data: {
+//                 success: true,
+//                 activityLogs
+//             }
+//         }), "EX", 300);
+//
+//         return {
+//             message: "System logs found successfully",
+//             data: {
+//                 success: true,
+//                 activityLogs
+//             }
+//         }
+//     }catch(err){
+//         console.error("Error on getActivityLogsFromDB:", err);
+//         return {
+//             message: "Error occurred while getting activity logs",
+//             data: {
+//                 success: false
+//             }
+//         }
+//     }
+// }
 
-        const currentMetrics = await getUserMetrics(
-            startDate,
-            endDate
-        );
-
-        const previousMetrics = await getUserMetrics(
-            previousStartDate,
-            previousEndDate
-        );
-
-        const engagementGrowth =
-            previousMetrics.activeUsers === 0
-                ? 0
-                : (
-                    (
-                        currentMetrics.activeUsers -
-                        previousMetrics.activeUsers
-                    ) /
-                    previousMetrics.activeUsers
-                ) * 100;
-
-        const testCompletionRate = await getTestCompletionRate(range);
-        const averageBandScore = await getAverageIELTSBandScores(range);
-
-        const serverMetrics = metricsService.getMetrics();
-
-        await redis.set(cacheKey, JSON.stringify({
-           message: "Analytics stats retrieved successfully",
-
-            data: {
-                success: true,
-
-                current: currentMetrics,
-
-                previous: previousMetrics,
-
-                engagementGrowth: Number(
-                    engagementGrowth.toFixed(2)
-                ),
-
-                averageSessionDuration: (await getAverageSessionDuration()).averageDurationFormatted,
-
-                completionRate: Number(testCompletionRate[0]?.completionRate.toFixed(2)) ?? 0,
-                totalCompleted: Number(testCompletionRate[0]?.totalCompleted) ?? 0,
-
-                readingAverageBandScore: Number(averageBandScore?.readingResult?.averageBandScore.toFixed(1)),
-                listeningAverageBandScore: Number(averageBandScore?.listeningResult?.averageBandScore.toFixed(1)),
-                writingAverageBandScore: Number(averageBandScore?.writingResult?.averageBandScore.toFixed(1)),
-                overallAverageResult: Number(averageBandScore?.overallAverageResult.toFixed(1)),
-
-                server: serverMetrics
-            },
-        }), "EX", 300);
-
-        return {
-            message: "Analytics stats retrieved successfully",
-
-            data: {
-                success: true,
-
-                current: currentMetrics,
-
-                previous: previousMetrics,
-
-                engagementGrowth: Number(
-                    engagementGrowth.toFixed(2)
-                ),
-
-                averageSessionDuration: (await getAverageSessionDuration()).averageDurationFormatted,
-
-                completionRate: Number(testCompletionRate[0]?.completionRate.toFixed(2)) ?? 0,
-                totalCompleted: Number(testCompletionRate[0]?.totalCompleted) ?? 0,
-
-                readingAverageBandScore: Number(averageBandScore?.readingResult?.averageBandScore.toFixed(1)),
-                listeningAverageBandScore: Number(averageBandScore?.listeningResult?.averageBandScore.toFixed(1)),
-                writingAverageBandScore: Number(averageBandScore?.writingResult?.averageBandScore.toFixed(1)),
-                overallAverageResult: Number(averageBandScore?.overallAverageResult.toFixed(1)),
-
-                server: serverMetrics
-            },
-        };
-    }catch(err){
-        console.error("Error on getAnalyticsFromDB:", err);
-        return {
-            message: "Error occurred while getting analytics stats",
-            data: {
-                success: false
-            }
-        }
-    }
-}
-
-export const getActivityLogsFromDB = async (adminId, page, limit, refreshing = false) => {
-    try{
-        const cacheKey = `admin:activityLogs:page=${page}:limit=${limit}`;
-        console.log(refreshing)
-        if(refreshing){
-            await redis.del(cacheKey)
-        }
-        const cachedData = await redis.get(cacheKey);
-        if (cachedData) {
-            return JSON.parse(cachedData);
-        }
-
-        const [admin, activityLogs] = await Promise.all([
-            Admin.findOne({_id: adminId, isDeleted: false, isActive: true}).lean(),
-            ActivityLog.find({}).sort({ createdAt: -1 })
-                .skip((page - 1) * limit)
-                .limit(limit)
-                .lean()
-        ]);
-
-        if(!admin){
-            return{
-                message: "Admin not found",
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        if(activityLogs.length === 0){
-            return{
-                message: "Activity logs not found",
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        await redis.set(cacheKey, JSON.stringify({
-            message: "Activity logs found successfully",
-            data: {
-                success: true,
-                activityLogs
-            }
-        }), "EX", 300);
-
-        return {
-            message: "System logs found successfully",
-            data: {
-                success: true,
-                activityLogs
-            }
-        }
-    }catch(err){
-        console.error("Error on getActivityLogsFromDB:", err);
-        return {
-            message: "Error occurred while getting activity logs",
-            data: {
-                success: false
-            }
-        }
-    }
-}
-
-export const searchActivityLogFromDB = async (adminId, searchQuery, page, limit) => {
-    try{
-        // console.log("Receiving query:", searchQuery);
-        const reverseActionText = (actionStr) => {
-            if (!actionStr) return "";
-
-            return actionStr
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, "_");
-        };
-
-        searchQuery = reverseActionText(searchQuery);
-
-        // console.log("Action query:", searchQuery);
-
-        const query = {
-            ["action"]: {
-                $regex: `^${escapeRegex(searchQuery)}`,
-                $options: "i"
-            }
-        };
-
-        const [admin, searchResult] = await Promise.all([
-            Admin.findById(adminId).lean(),
-            ActivityLog.find(query).skip((page - 1) * limit)
-                .limit(limit)
-                .lean()
-        ]);
-
-        if(!admin){
-            return {
-                message: "Admin not found",
-                data: {
-                    success: false
-                }
-            }
-        }
-
-        if(searchResult.length === 0){
-            return {
-                message: "Activity Logs not found",
-                data: {
-                    success: false
-                }
-            }
-        }
-        // console.log("Search result:", searchResult);
-
-        return {
-            message: "Activity Logs found successfully",
-            data: {
-                success: true,
-                searchResult
-            }
-        }
-    }catch(err){
-        console.error("Error on searchActivityLogFromDB:", err);
-        return {
-            message: "Error occurred while searching activity log",
-            data: {
-                success: false
-            }
-        }
-    }
-}
+// ACTIVITY LOGS OFF
+// export const searchActivityLogFromDB = async (adminId, searchQuery, page, limit) => {
+//     try{
+//         // console.log("Receiving query:", searchQuery);
+//         const reverseActionText = (actionStr) => {
+//             if (!actionStr) return "";
+//
+//             return actionStr
+//                 .trim()
+//                 .toLowerCase()
+//                 .replace(/\s+/g, "_");
+//         };
+//
+//         searchQuery = reverseActionText(searchQuery);
+//
+//         // console.log("Action query:", searchQuery);
+//
+//         const query = {
+//             ["action"]: {
+//                 $regex: `^${escapeRegex(searchQuery)}`,
+//                 $options: "i"
+//             }
+//         };
+//
+//         const [admin, searchResult] = await Promise.all([
+//             Admin.findById(adminId).lean(),
+//             ActivityLog.find(query).skip((page - 1) * limit)
+//                 .limit(limit)
+//                 .lean()
+//         ]);
+//
+//         if(!admin){
+//             return {
+//                 message: "Admin not found",
+//                 data: {
+//                     success: false
+//                 }
+//             }
+//         }
+//
+//         if(searchResult.length === 0){
+//             return {
+//                 message: "Activity Logs not found",
+//                 data: {
+//                     success: false
+//                 }
+//             }
+//         }
+//         // console.log("Search result:", searchResult);
+//
+//         return {
+//             message: "Activity Logs found successfully",
+//             data: {
+//                 success: true,
+//                 searchResult
+//             }
+//         }
+//     }catch(err){
+//         console.error("Error on searchActivityLogFromDB:", err);
+//         return {
+//             message: "Error occurred while searching activity log",
+//             data: {
+//                 success: false
+//             }
+//         }
+//     }
+// }
 
 export const getReadingTestPreviewFromDB = async (adminId, testId) => {
     try{

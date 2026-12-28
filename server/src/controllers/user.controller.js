@@ -17,9 +17,10 @@ import {
     searchListeningTestFromDB,
     getUserSolvedReadingTestFeedbackFromDB,
     getUserSolvedListeningTestFeedbackFromDB,
-    getOrCreateAnalyticsSession
+    // getOrCreateAnalyticsSession // ANALYTICS OFF
 } from "../services/user.service.js";
-import { trackEvent } from "../helpers/analyticsevent.helper.js";
+// ANALYTICS OFF
+// import { trackEvent } from "../helpers/analyticsevent.helper.js";
 
 import crypto from "crypto";
 import { cleanSearchQuery } from "../helpers/search.helper.js";
@@ -1003,25 +1004,27 @@ export const startSolvingReadingTest = async (req, res, next) => {
 
         const readingTestData = await getReadingTestAndQuestionsFromDB(id);
 
-        console.log(
-            "[ReadingTest] test_started triggered",
-            {
-                method: req.method,
-                url: req.originalUrl,
-                testId: id,
-                sessionId: req.analyticsSessionId,
-            }
-        );
+        // ANALYTICS OFF
+        // console.log(
+        //     "[ReadingTest] test_started triggered",
+        //     {
+        //         method: req.method,
+        //         url: req.originalUrl,
+        //         testId: id,
+        //         sessionId: req.analyticsSessionId,
+        //     }
+        // );
 
-        // Analytics
-        trackEvent({
-            req,
-            event: "test_started",
-            testType: "reading",
-            testId: id,
-        }).catch((err) => {
-            console.error("Failed to track test_started:", err);
-        });
+        // ANALYTICS OFF
+        // // Analytics
+        // trackEvent({
+        //     req,
+        //     event: "test_started",
+        //     testType: "reading",
+        //     testId: id,
+        // }).catch((err) => {
+        //     console.error("Failed to track test_started:", err);
+        // });
 
         return res.json(readingTestData);
     }catch(err){
@@ -1057,19 +1060,20 @@ export const checkUserReadingTestAnswers = async (req, res, next) => {
 
         const readingTestSolvedByUserResult = await getReadingTestAnswersAndCompareWithUserAnswers(userId, id, userAnswers);
 
-        // Analytics
-        trackEvent({
-            req,
-            event: "test_completed",
-            testType: "reading",
-            testId: id,
-            metadata: {
-                // adapt these to your actual result structure
-                bandScore: readingTestSolvedByUserResult?.data?.IELTSBandScore,
-            },
-        }).catch((err) => {
-            console.error("Failed to track test_completed:", err);
-        });
+        // ANALYTICS OFF
+        // // Analytics
+        // trackEvent({
+        //     req,
+        //     event: "test_completed",
+        //     testType: "reading",
+        //     testId: id,
+        //     metadata: {
+        //         // adapt these to your actual result structure
+        //         bandScore: readingTestSolvedByUserResult?.data?.IELTSBandScore,
+        //     },
+        // }).catch((err) => {
+        //     console.error("Failed to track test_completed:", err);
+        // });
 
         return res.json(readingTestSolvedByUserResult);
     }catch(err){
@@ -1131,15 +1135,16 @@ export const startSolvingListeningTest = async (req, res, next) => {
 
         const listeningTestShouldBeSolvedByUser = await getListeningTestQuestionsAndAnswers(id);
 
-         // Analytics
-        trackEvent({
-            req,
-            event: "test_started",
-            testType: "listening",
-            testId: id,
-        }).catch((err) => {
-            console.error("Failed to track test_started:", err);
-        });
+        // ANALYTICS OFF
+        //  // Analytics
+        // trackEvent({
+        //     req,
+        //     event: "test_started",
+        //     testType: "listening",
+        //     testId: id,
+        // }).catch((err) => {
+        //     console.error("Failed to track test_started:", err);
+        // });
 
         return res.json(listeningTestShouldBeSolvedByUser);
     }catch(err){
@@ -1167,19 +1172,20 @@ export const checkUserListeningTestAnswer = async (req, res, next) => {
 
         const userListeningTestResult = await getListeningTestAnswersAndCompareWithAnswers(userId, id, userAnswers);
 
-        // Analytics
-        trackEvent({
-            req,
-            event: "test_completed",
-            testType: "listening",
-            testId: id,
-            metadata: {
-                // adapt these to your actual result structure
-                bandScore: userListeningTestResult?.data?.IELTSBandScore,
-            },
-        }).catch((err) => {
-            console.error("Failed to track test_completed:", err);
-        });
+        // ANALYTICS OFF
+        // // Analytics
+        // trackEvent({
+        //     req,
+        //     event: "test_completed",
+        //     testType: "listening",
+        //     testId: id,
+        //     metadata: {
+        //         // adapt these to your actual result structure
+        //         bandScore: userListeningTestResult?.data?.IELTSBandScore,
+        //     },
+        // }).catch((err) => {
+        //     console.error("Failed to track test_completed:", err);
+        // });
 
         return res.json(userListeningTestResult);
     }catch(err){
@@ -1256,24 +1262,25 @@ export const userSolvedListeningTestFeedback = async (req, res, next) => {
     }
 }
 
-export const initializeAnalyticsSession = async (req, res, next) => {
-    try {
-        const result = await getOrCreateAnalyticsSession(req, res);
-
-        console.log(
-            "[AnalyticsSession] Created/found:",
-            result.sessionId
-        );
-
-        return res.status(200).json({
-            message: "Analytics session initialized",
-            data: {
-                success: true,
-                sessionId: result.sessionId,
-                anonymousId: result.anonymousId,
-            },
-        });
-    } catch (error) {
-        next(error);
-    }
-};
+// ANALYTICS OFF
+// export const initializeAnalyticsSession = async (req, res, next) => {
+//     try {
+//         const result = await getOrCreateAnalyticsSession(req, res);
+//
+//         console.log(
+//             "[AnalyticsSession] Created/found:",
+//             result.sessionId
+//         );
+//
+//         return res.status(200).json({
+//             message: "Analytics session initialized",
+//             data: {
+//                 success: true,
+//                 sessionId: result.sessionId,
+//                 anonymousId: result.anonymousId,
+//             },
+//         });
+//     } catch (error) {
+//         next(error);
+//     }
+// };

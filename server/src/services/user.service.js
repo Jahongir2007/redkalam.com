@@ -9,7 +9,8 @@ import { ReadingTestResult } from '../models/readingtestresult.model.js';
 import { ListeningTest } from '../models/listening.model.js';
 import { ListeningTestResult } from '../models/listeningtestresult.model.js';
 import crypto from "crypto";
-import { AnalyticsSession } from "../models/analyticssession.model.js";
+// ANALYTICS OFF
+// import { AnalyticsSession } from "../models/analyticssession.model.js";
 import { escapeRegex } from "../helpers/search.helper.js";
 
 const redis = redisConnection;
@@ -1064,126 +1065,127 @@ export const getUserSolvedListeningTestFeedbackFromDB = async (userId, testId) =
     }
 }
 
-const SESSION_TIMEOUT = 30 * 60 * 1000;
-const ACTIVITY_UPDATE_INTERVAL = 2 * 60 * 1000;
-
-export const ANONYMOUS_COOKIE = "anonymous_id";
-export const SESSION_COOKIE = "analytics_session_id";
-
-export const getOrCreateAnalyticsSession = async (req, res) => {
-    let anonymousId = req.cookies?.[ANONYMOUS_COOKIE];
-
-    // Create anonymous ID if it doesn't exist
-    if (!anonymousId) {
-        anonymousId = crypto.randomUUID();
-
-        res.cookie(ANONYMOUS_COOKIE, anonymousId, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            maxAge: 365 * 24 * 60 * 60 * 1000,
-        });
-    }
-
-    const now = new Date();
-
-    let sessionId = req.cookies?.[SESSION_COOKIE];
-
-    let session = null;
-
-    if (sessionId) {
-        session = await AnalyticsSession.findOne({
-            sessionId,
-            isActive: true,
-        });
-    }
-
-    // No active session → create one
-    if (!session) {
-        sessionId = crypto.randomUUID();
-
-        session = await AnalyticsSession.create({
-            sessionId,
-            userId: req?.user?.userId ?? null,
-            anonymousId,
-            startedAt: now,
-            lastActivityAt: now,
-            isActive: true,
-            userAgent: req.headers["user-agent"],
-            ip: req.ip,
-        });
-
-        res.cookie(SESSION_COOKIE, sessionId, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            maxAge: 24 * 60 * 60 * 1000,
-        });
-
-        return {
-            session,
-            sessionId,
-            anonymousId,
-            created: true,
-        };
-    }
-
-    // Existing session
-    const inactivity =
-        now.getTime() - session.lastActivityAt.getTime();
-
-    // Session expired
-    if (inactivity > SESSION_TIMEOUT) {
-        session.isActive = false;
-        session.endedAt = session.lastActivityAt;
-
-        session.durationSeconds = Math.floor(
-            (
-                session.endedAt.getTime() -
-                session.startedAt.getTime()
-            ) / 1000
-        );
-
-        await session.save();
-
-        sessionId = crypto.randomUUID();
-
-        session = await AnalyticsSession.create({
-            sessionId,
-            userId: req?.user?.userId ?? null,
-            anonymousId,
-            startedAt: now,
-            lastActivityAt: now,
-            isActive: true,
-            userAgent: req.headers["user-agent"],
-            ip: req.ip,
-        });
-
-        res.cookie(SESSION_COOKIE, sessionId, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            maxAge: 24 * 60 * 60 * 1000,
-        });
-
-        return {
-            session,
-            sessionId,
-            anonymousId,
-            created: true,
-        };
-    }
-
-    // Update activity only every 2 minutes
-    if (inactivity > ACTIVITY_UPDATE_INTERVAL) {
-        session.lastActivityAt = now;
-        await session.save();
-    }
-
-    return {
-        session,
-        sessionId,
-        anonymousId,
-        created: false,
-    };
-};
+// ANALYTICS OFF
+// const SESSION_TIMEOUT = 30 * 60 * 1000;
+// const ACTIVITY_UPDATE_INTERVAL = 2 * 60 * 1000;
+//
+// export const ANONYMOUS_COOKIE = "anonymous_id";
+// export const SESSION_COOKIE = "analytics_session_id";
+//
+// export const getOrCreateAnalyticsSession = async (req, res) => {
+//     let anonymousId = req.cookies?.[ANONYMOUS_COOKIE];
+//
+//     // Create anonymous ID if it doesn't exist
+//     if (!anonymousId) {
+//         anonymousId = crypto.randomUUID();
+//
+//         res.cookie(ANONYMOUS_COOKIE, anonymousId, {
+//             httpOnly: true,
+//             secure: process.env.NODE_ENV === "production",
+//             sameSite: "lax",
+//             maxAge: 365 * 24 * 60 * 60 * 1000,
+//         });
+//     }
+//
+//     const now = new Date();
+//
+//     let sessionId = req.cookies?.[SESSION_COOKIE];
+//
+//     let session = null;
+//
+//     if (sessionId) {
+//         session = await AnalyticsSession.findOne({
+//             sessionId,
+//             isActive: true,
+//         });
+//     }
+//
+//     // No active session → create one
+//     if (!session) {
+//         sessionId = crypto.randomUUID();
+//
+//         session = await AnalyticsSession.create({
+//             sessionId,
+//             userId: req?.user?.userId ?? null,
+//             anonymousId,
+//             startedAt: now,
+//             lastActivityAt: now,
+//             isActive: true,
+//             userAgent: req.headers["user-agent"],
+//             ip: req.ip,
+//         });
+//
+//         res.cookie(SESSION_COOKIE, sessionId, {
+//             httpOnly: true,
+//             secure: process.env.NODE_ENV === "production",
+//             sameSite: "lax",
+//             maxAge: 24 * 60 * 60 * 1000,
+//         });
+//
+//         return {
+//             session,
+//             sessionId,
+//             anonymousId,
+//             created: true,
+//         };
+//     }
+//
+//     // Existing session
+//     const inactivity =
+//         now.getTime() - session.lastActivityAt.getTime();
+//
+//     // Session expired
+//     if (inactivity > SESSION_TIMEOUT) {
+//         session.isActive = false;
+//         session.endedAt = session.lastActivityAt;
+//
+//         session.durationSeconds = Math.floor(
+//             (
+//                 session.endedAt.getTime() -
+//                 session.startedAt.getTime()
+//             ) / 1000
+//         );
+//
+//         await session.save();
+//
+//         sessionId = crypto.randomUUID();
+//
+//         session = await AnalyticsSession.create({
+//             sessionId,
+//             userId: req?.user?.userId ?? null,
+//             anonymousId,
+//             startedAt: now,
+//             lastActivityAt: now,
+//             isActive: true,
+//             userAgent: req.headers["user-agent"],
+//             ip: req.ip,
+//         });
+//
+//         res.cookie(SESSION_COOKIE, sessionId, {
+//             httpOnly: true,
+//             secure: process.env.NODE_ENV === "production",
+//             sameSite: "lax",
+//             maxAge: 24 * 60 * 60 * 1000,
+//         });
+//
+//         return {
+//             session,
+//             sessionId,
+//             anonymousId,
+//             created: true,
+//         };
+//     }
+//
+//     // Update activity only every 2 minutes
+//     if (inactivity > ACTIVITY_UPDATE_INTERVAL) {
+//         session.lastActivityAt = now;
+//         await session.save();
+//     }
+//
+//     return {
+//         session,
+//         sessionId,
+//         anonymousId,
+//         created: false,
+//     };
+// };

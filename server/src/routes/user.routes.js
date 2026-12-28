@@ -1,7 +1,9 @@
 import express from "express";
 
 import {authMiddleware} from "../middlewares/auth.middleware.js";
-import { analyticsSessionMiddleware } from "../middlewares/session.middleware.js";
+// ANALYTICS OFF: the real middleware is turned off; this stand-in just continues, so the routes below stay unchanged
+// import { analyticsSessionMiddleware } from "../middlewares/session.middleware.js";
+const analyticsSessionMiddleware = (req, res, next) => next();
 import {
     essayEvaluation,
     getUserEssay,
@@ -22,7 +24,7 @@ import {
     searchListeningTests,
     userSolvedReadingTestFeedback,
     userSolvedListeningTestFeedback,
-    initializeAnalyticsSession
+    // initializeAnalyticsSession // ANALYTICS OFF
 } from "../controllers/user.controller.js";
 import { rateLimitFor } from "../middlewares/rateLimit.middleware.js";
 
@@ -47,6 +49,7 @@ router.get('/listening/tests/results', authMiddleware, analyticsSessionMiddlewar
 router.get('/listening/tests/search', authMiddleware, analyticsSessionMiddleware, searchListeningTests);
 router.get('/reading/test/feedback/:id', authMiddleware, analyticsSessionMiddleware, userSolvedReadingTestFeedback);
 router.get('/listening/test/feedback/:id', authMiddleware, analyticsSessionMiddleware, userSolvedListeningTestFeedback);
-router.get("/analytics/session", authMiddleware, initializeAnalyticsSession);
+// ANALYTICS OFF
+// router.get("/analytics/session", authMiddleware, initializeAnalyticsSession);
 
 export default router;
