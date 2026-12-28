@@ -18,6 +18,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { serverHost } from "../../config/serverhost.jsx";
+import { isEstimatedBand, estimatedBandNote } from "../../config/band.js";
 import useTestStore from "../../stores/testStore.js";
 
 export default function UserSolvedListeningTestFeedbackPage() {
@@ -149,11 +150,16 @@ export default function UserSolvedListeningTestFeedbackPage() {
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Band Score
+                  {isEstimatedBand(totalQuestions) ? "Estimated Band" : "Band Score"}
                 </p>
                 <h2 className="text-2xl font-extrabold text-slate-900 mt-0.5">
                   {bandScore.toFixed(1)}
                 </h2>
+                {isEstimatedBand(totalQuestions) && (
+                  <p className="text-[11px] text-slate-500 mt-0.5" title={estimatedBandNote(totalQuestions)}>
+                    Scaled from {totalQuestions} questions
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>

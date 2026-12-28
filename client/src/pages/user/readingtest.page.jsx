@@ -11,6 +11,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { serverHost } from '../../config/serverhost';
+import { isEstimatedBand, estimatedBandNote } from "../../config/band.js";
 import DashboardSkeleton from '../../components/ui/dashboard.skeleton';
 import { navigate } from '../../Router';
 import PassageBody from '../../components/ui/passage.body.jsx';
@@ -332,10 +333,13 @@ export default function ReadingTestPage() {
       <div className="h-screen w-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 font-sans">
         <div className="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-md w-full text-center space-y-4 shadow-xl">
           <div className="w-16 h-16 bg-emerald-900/40 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/30 text-2xl font-bold">✓</div>
-          <h2 className="text-xl font-bold">Your IELTS Band Score is {IELTSBandScore}</h2>
+          <h2 className="text-xl font-bold">Your {isEstimatedBand(readingTestTotalQuestions) ? "estimated " : ""}IELTS Band Score is {IELTSBandScore}</h2>
           <p className="text-sm text-slate-400 leading-relaxed">
            You answered {userScore} out of {readingTestTotalQuestions} questions correctly.
           </p>
+          {isEstimatedBand(readingTestTotalQuestions) && (
+            <p className="text-xs text-amber-300/90 leading-relaxed">{estimatedBandNote(readingTestTotalQuestions)}</p>
+          )}
           <div className="bg-slate-950 p-4 rounded-xl text-left border border-slate-800/60 font-mono text-xs max-h-48 overflow-y-auto space-y-2">
             {userResult.map((question) => (
               <div
