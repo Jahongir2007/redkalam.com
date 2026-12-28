@@ -516,7 +516,7 @@ export const publishUpdatedReadingTestOnDB = async (readingId, adminId, updatedR
         // const readingTest = await ReadingTest.findById(readingId).select("version");
         // await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
 
-        const updatePublishReadingTest = await saveNextTestVersion(ReadingTest, readingId, adminId, updatedReadingTestData, "published");
+        const updatePublishReadingTest = await saveNextTestVersion(ReadingTest, readingId, adminId, readingFields(updatedReadingTestData), "published");
         // await updatePublishReadingTest.save();
 
         if(!updatePublishReadingTest){

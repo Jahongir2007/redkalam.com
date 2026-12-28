@@ -236,7 +236,7 @@ export const updateReadingTest = async (req, res, next) => {
         const readingTestId = req.params.id;
         const {payload} = req.body;
 
-        if (!mongoose.isValidObjectId(listeningTestId)) {
+        if (!mongoose.isValidObjectId(readingTestId)) {
             return res.status(400).json({ message: "Invalid test id", data: { success: false } });
         }
         if (!payload || typeof payload !== "object") {
@@ -361,7 +361,15 @@ export const publishReadingTest = async (req, res, next) => {
 export const publishEditedReadingTest = async (req, res, next) => {
     try{
         const {adminId} = req.admin;
-        const {readingTestId, payload} = req.body;
+        const readingTestId = req.params.id;
+        const {payload} = req.body;
+
+        if (!mongoose.isValidObjectId(readingTestId)) {
+            return res.status(400).json({ message: "Invalid test id", data: { success: false } });
+        }
+        if (!payload || typeof payload !== "object") {
+            return res.status(400).json({ message: "Test data is required", data: { success: false } });
+        }
 
         function isEmpty(value) {
             return typeof value !== "string" || value.trim() === "";
