@@ -325,11 +325,21 @@ export const updateReadingTestByIdOnDB = async (readingId, adminId, updatedReadi
         // const updateReadingTest = await ReadingTest.findByIdAndUpdate(readingId, 
         //     {$set: {...updatedReadingTestData, version: updatedReadingTestData.version + 1, updatedBy: adminId}},
         //     {new: true,  runValidators: true}
-        // ).lean();  
+        // ).lean();
+        
+        const readingTest = await ReadingTest.findById(readingId).select("version")
 
         await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
 
-        const updateReadingTest = new ReadingTest({ ...updatedReadingTestData, createdBy: adminId, status: 'draft', version: updatedReadingTestData.version + 1, updatedBy: adminId });
+        const updateReadingTest = new ReadingTest({ 
+            title: updatedReadingTestData.title, 
+            passages: updatedReadingTestData.passages,  
+            questionGroups: updatedReadingTestData.questionGroups,
+            createdBy: adminId, 
+            status: 'draft', 
+            version: readingTest.version + 1, 
+            updatedBy: adminId 
+        });
         await updateReadingTest.save();
 
         // ACTIVITY LOGS OFF
@@ -488,9 +498,18 @@ export const publishUpdatedReadingTestOnDB = async (readingId, adminId, updatedR
         //     {new: true,  runValidators: true}
         // ).lean();
 
+        const readingTest = await ReadingTest.findById(readingId).select("version");
         await ReadingTest.updateMany({ testId: updatedReadingTestData.testId }, { isLatestVersion: false });
 
-        const updatePublishReadingTest = new ReadingTest({ ...updatedReadingTestData, createdBy: adminId, status: 'published', version: updatedReadingTestData.version + 1, updatedBy: adminId });
+        const updatePublishReadingTest = new ReadingTest({ 
+            title: updatedReadingTestData.title,
+            passages: updatedReadingTestData.passages,
+            questionGroups: updatedReadingTestData.questionGroups,
+            createdBy: adminId,
+            status: 'published', 
+            version: readingTest.version + 1, 
+            updatedBy: adminId 
+        });
         await updatePublishReadingTest.save();
 
         if(!updatePublishReadingTest){
