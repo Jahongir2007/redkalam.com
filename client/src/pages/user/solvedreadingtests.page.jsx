@@ -19,6 +19,7 @@ import {
   Headphones
 } from "lucide-react";
 import {serverHost} from "../../config/serverhost.jsx";
+import { isEstimatedBand, estimatedBandNote } from "../../config/band.js";
 import useTestStore from "../../stores/testStore.js";
 
 export default function UserSolvedReadingTestsPage() {
@@ -302,8 +303,11 @@ export default function UserSolvedReadingTestsPage() {
                         <h3 className="font-semibold text-base text-slate-900 line-clamp-2 leading-snug">
                           {readingTest?.readingTest?.title || "Untitled Reading Test"}
                         </h3>
-                        <span className="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200">
-                          Band {readingTest?.bandScore ?? "N/A"}
+                        <span
+                          className="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200"
+                          title={isEstimatedBand(readingTest?.totalQuestions) ? estimatedBandNote(readingTest.totalQuestions) : undefined}
+                        >
+                          {isEstimatedBand(readingTest?.totalQuestions) ? "Est. band" : "Band"} {readingTest?.bandScore ?? "N/A"}
                         </span>
                       </div>
                     </div>

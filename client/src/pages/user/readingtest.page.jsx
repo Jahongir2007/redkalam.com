@@ -11,6 +11,9 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { serverHost } from '../../config/serverhost';
+import { isEstimatedBand, estimatedBandNote } from "../../config/band.js";
+import { SOMETHING_WENT_WRONG } from "../../config/messages.js";
+import Swal from "sweetalert2";
 import DashboardSkeleton from '../../components/ui/dashboard.skeleton';
 import { navigate } from '../../Router';
 import PassageBody from '../../components/ui/passage.body.jsx';
@@ -35,10 +38,60 @@ export default function ReadingTestPage() {
 
   const MAX_ALLOWED_VIOLATIONS = 3;
 
+  const [submitError, setSubmitError] = useState("");
+  const submittingRef = useRef(false);
+
+  // Sends the answers once. The button, the timer and the anti-cheat limit all come here.
+  // A refused manual submit leaves the test open so the student can try again; an automatic
+  // submit ends the test either way and says so if the answers weren't saved.
+  const submitAnswers = useCallback(async (answers, { auto = false } = {}) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+
+    let data = null;
+    let saved = false;
+    try {
+      const testId = localStorage.getItem('solvingReadingTest') || 'unknown';
+      const userToken = localStorage.getItem('userToken') || 'unknown';
+      const res = await fetch(`${serverHost}/api/user/reading/test/solve/${testId}`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${userToken}`
+        },
+        body: JSON.stringify({ userAnswers: answers })
+      });
+      data = await res.json().catch(() => null);
+      saved = res.ok && data?.data?.success === true;
+    } catch (err) {
+      console.error("Error occurred while submitting answers", err);
+    }
+
+    if (saved) {
+      setUserScore(data.data.userScore ?? 0);
+      setUserResult(data.data.userResult ?? []);
+      setReadingTestTotalQuestions(data.data.totalQuestions ?? 0);
+      setIELTSBandScore(data.data.IELTSBandScore ?? 0);
+      setSubmitError("");
+      setTestSubmitted(true);
+      return;
+    }
+
+    const message = data?.message || SOMETHING_WENT_WRONG;
+    if (auto) {
+      setSubmitError(message);
+      setTestSubmitted(true);
+      return;
+    }
+    submittingRef.current = false;
+    Swal.fire({ icon: "error", title: "Your answers weren't submitted", text: message });
+  }, []);
+
   const handleAutoSubmit = useCallback((reason = "Time expired") => {
-    setTestSubmitted(true);
-    console.log(`Test auto-submitted. Reason: ${reason}`, studentAnswers);
-  }, [studentAnswers]);
+    console.log(`Test auto-submitted. Reason: ${reason}`);
+    submitAnswers(studentAnswers, { auto: true });
+  }, [studentAnswers, submitAnswers]);
 
   // 2. Anti-Cheating Event Handlers
   const lastViolationRef = useRef(0);
@@ -233,39 +286,9 @@ export default function ReadingTestPage() {
   //   console.log("Time expired! Auto-saved answers:", studentAnswers);
   // };
 
-  const handleFinalSubmit = async () => {
-    try{
-      setIsSubmitModalOpen(false);
-      const readingTestId = localStorage.getItem('solvingReadingTest') || 'unknown';
-      const userToken = localStorage.getItem('userToken') || 'unknown';
-      const res = await fetch(`${serverHost}/api/user/reading/test/solve/${readingTestId}`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${userToken}`
-        },
-        body: JSON.stringify({
-          userAnswers: studentAnswers
-        })
-      });
-      
-      const data = await res.json();
-      if(!res.ok){
-        console.log("Response from server for submitting user answers is NOT OK", data?.message ?? data);
-      }
-
-
-      setTestSubmitted(true);
-      console.log("Test submitted by user:", studentAnswers);
-      // console.log(data);
-      setUserScore(data?.data?.userScore ?? 0);
-      setUserResult(data?.data?.userResult ?? []);
-      setReadingTestTotalQuestions(data?.data?.totalQuestions ?? 0);
-      setIELTSBandScore(data?.data?.IELTSBandScore ?? 0);
-    }catch(err){
-      console.error("Error occured while submitting the user's answers", err);
-    }
+  const handleFinalSubmit = () => {
+    setIsSubmitModalOpen(false);
+    submitAnswers(studentAnswers);
   };
 
   // Extract all question numbers across all groups for the bottom footer navigation bar
@@ -327,15 +350,39 @@ export default function ReadingTestPage() {
   const currentPassage = passages[activePassageIdx] || { title: 'Passage', text: '' };
 
   // Submission complete screen
+  if (testSubmitted && submitError) {
+    return (
+      <div className="h-screen w-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 font-sans">
+        <div className="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-md w-full text-center space-y-4 shadow-xl">
+          <div className="w-16 h-16 bg-rose-900/40 text-rose-400 rounded-full flex items-center justify-center mx-auto border border-rose-500/30 text-2xl font-bold">!</div>
+          <h2 className="text-xl font-bold">The test has ended, but your answers weren't saved</h2>
+          <p className="text-sm text-slate-400 leading-relaxed">{submitError}</p>
+          <div className="flex justify-center">
+            <button
+              onClick={() => navigate("/")}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md flex items-center gap-2"
+            >
+              <ArrowLeft size={18} />
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (testSubmitted) {
     return (
       <div className="h-screen w-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 font-sans">
         <div className="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-md w-full text-center space-y-4 shadow-xl">
           <div className="w-16 h-16 bg-emerald-900/40 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/30 text-2xl font-bold">✓</div>
-          <h2 className="text-xl font-bold">Your IELTS Band Score is {IELTSBandScore}</h2>
+          <h2 className="text-xl font-bold">Your {isEstimatedBand(readingTestTotalQuestions) ? "estimated " : ""}IELTS Band Score is {IELTSBandScore}</h2>
           <p className="text-sm text-slate-400 leading-relaxed">
            You answered {userScore} out of {readingTestTotalQuestions} questions correctly.
           </p>
+          {isEstimatedBand(readingTestTotalQuestions) && (
+            <p className="text-xs text-amber-300/90 leading-relaxed">{estimatedBandNote(readingTestTotalQuestions)}</p>
+          )}
           <div className="bg-slate-950 p-4 rounded-xl text-left border border-slate-800/60 font-mono text-xs max-h-48 overflow-y-auto space-y-2">
             {userResult.map((question) => (
               <div
