@@ -584,7 +584,7 @@ export const getReadingTestAnswersAndCompareWithUserAnswers = async (userId, tes
                 userScore: Number(score),
                 userResult: userScore,
                 totalQuestions,
-                IELTSBandScore: getAcademicReadingBand(score)
+                IELTSBandScore: academicReadingBand(score)
             }
         }
     } catch (err) {
@@ -889,7 +889,7 @@ export const getListeningTestAnswersAndCompareWithAnswers = async (userId, testI
                 userScore: Number(score),
                 userResult: userScore,
                 totalQuestions,
-                IELTSBandScore: getAcademicReadingBand(score)
+                IELTSBandScore: listeningBand(score)
             }
         }
     }catch(err){
