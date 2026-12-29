@@ -12,6 +12,7 @@ import crypto from "crypto";
 // ANALYTICS OFF
 // import { AnalyticsSession } from "../models/analyticssession.model.js";
 import { escapeRegex } from "../helpers/search.helper.js";
+import { listeningBand, academicReadingBand } from '../helpers/band.helper.js';
 
 const redis = redisConnection;
 
@@ -543,25 +544,25 @@ export const getReadingTestAnswersAndCompareWithUserAnswers = async (userId, tes
             }
         }
 
-        function getAcademicReadingBand(score) {
-            if (score >= 39) return 9.0;
-            if (score >= 37) return 8.5;
-            if (score >= 35) return 8.0;
-            if (score >= 33) return 7.5;
-            if (score >= 30) return 7.0;
-            if (score >= 27) return 6.5;
-            if (score >= 23) return 6.0;
-            if (score >= 19) return 5.5;
-            if (score >= 15) return 5.0;
-            if (score >= 13) return 4.5;
-            if (score >= 10) return 4.0;
-            if (score >= 8) return 3.5;
-            if (score >= 6) return 3.0;
-            if (score >= 4) return 2.5;
-            if (score >= 2) return 2.0;
-            if (score >= 1) return 1.0;
-            return 0.0;
-        }
+        // function getAcademicReadingBand(score) {
+        //     if (score >= 39) return 9.0;
+        //     if (score >= 37) return 8.5;
+        //     if (score >= 35) return 8.0;
+        //     if (score >= 33) return 7.5;
+        //     if (score >= 30) return 7.0;
+        //     if (score >= 27) return 6.5;
+        //     if (score >= 23) return 6.0;
+        //     if (score >= 19) return 5.5;
+        //     if (score >= 15) return 5.0;
+        //     if (score >= 13) return 4.5;
+        //     if (score >= 10) return 4.0;
+        //     if (score >= 8) return 3.5;
+        //     if (score >= 6) return 3.0;
+        //     if (score >= 4) return 2.5;
+        //     if (score >= 2) return 2.0;
+        //     if (score >= 1) return 1.0;
+        //     return 0.0;
+        // }
 
 
         const userResult = new ReadingTestResult({
@@ -571,7 +572,7 @@ export const getReadingTestAnswersAndCompareWithUserAnswers = async (userId, tes
             totalQuestions,
             percentage: Math.ceil((Number(score) / Number(totalQuestions)) * 100),
             answers: userScore,
-            bandScore: getAcademicReadingBand(score)
+            bandScore: academicReadingBand(score, totalQuestions)
         });
 
         await userResult.save();
@@ -847,25 +848,26 @@ export const getListeningTestAnswersAndCompareWithAnswers = async (userId, testI
             }
         }
 
-        function getAcademicReadingBand(score) {
-            if (score >= 39) return 9.0;
-            if (score >= 37) return 8.5;
-            if (score >= 35) return 8.0;
-            if (score >= 33) return 7.5;
-            if (score >= 30) return 7.0;
-            if (score >= 27) return 6.5;
-            if (score >= 23) return 6.0;
-            if (score >= 19) return 5.5;
-            if (score >= 15) return 5.0;
-            if (score >= 13) return 4.5;
-            if (score >= 10) return 4.0;
-            if (score >= 8) return 3.5;
-            if (score >= 6) return 3.0;
-            if (score >= 4) return 2.5;
-            if (score >= 2) return 2.0;
-            if (score >= 1) return 1.0;
-            return 0.0;
-        }
+        // function getAcademicReadingBand(score) {
+        //     if (score >= 39) return 9.0;
+        //     if (score >= 37) return 8.5;
+        //     if (score >= 35) return 8.0;
+        //     if (score >= 33) return 7.5;
+        //     if (score >= 30) return 7.0;
+        //     if (score >= 27) return 6.5;
+        //     if (score >= 23) return 6.0;
+        //     if (score >= 19) return 5.5;
+        //     if (score >= 15) return 5.0;
+        //     if (score >= 13) return 4.5;
+        //     if (score >= 10) return 4.0;
+        //     if (score >= 8) return 3.5;
+        //     if (score >= 6) return 3.0;
+        //     if (score >= 4) return 2.5;
+        //     if (score >= 2) return 2.0;
+        //     if (score >= 1) return 1.0;
+        //     return 0.0;
+        // }
+
 
 
         const userResult = new ListeningTestResult({
@@ -875,7 +877,7 @@ export const getListeningTestAnswersAndCompareWithAnswers = async (userId, testI
             totalQuestions,
             percentage: Math.ceil((Number(score) / Number(totalQuestions)) * 100),
             answers: userScore,
-            bandScore: getAcademicReadingBand(score)
+            bandScore: listeningBand(score, totalQuestions)
         });
 
         await userResult.save();
