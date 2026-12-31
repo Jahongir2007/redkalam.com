@@ -22,6 +22,9 @@ const saveNextTestVersion = async (Model, id, adminId, fields, status) => {
     const current = await Model.findById(id).select("testId").lean();
     if (!current) throw httpError(404, "Test not found");
 
+    const notDeleted = await Model.exists({ testId: current.testId, isLatestVersion: true, isDeleted: false });
+    if (!notDeleted) throw httpError(404, "Test not found");
+
     const latest = await Model.findOne({ testId: current.testId }).sort({ version: -1 }).select("version isDeleted").lean();
     if (latest.isDeleted) throw httpError(404, "Test not found");
 
@@ -33,7 +36,10 @@ const saveNextTestVersion = async (Model, id, adminId, fields, status) => {
         throw err;
     }
 
-    await Model.updateMany({ testId: current.testId, _id: { $ne: next._id } }, { isLatestVersion: false });
+    const older = { testId: current.testId, _id: { $ne: next._id } };
+    if (status === "draft") older.status = { $ne: "published" };
+
+    await Model.updateMany(older, { isLatestVersion: false });
     return next;
 };
 
@@ -982,12 +988,6 @@ export const softDeleteReadingTestByIdOnDB = async (readingTestId, adminId, cach
             {new: true, runValidators: true}
         );
 
-        const cacheExists = await redis.exists(`admin:reading:tests:page=${cachePage}:limit=${cacheLimit}`);
-
-        if(cacheExists){
-            await redis.del(`admin:reading:tests:page=${cachePage}:limit=${cacheLimit}`);
-        }
-
         return {
             message: "Reading Test successfully deleted",
             data: {
@@ -1036,13 +1036,6 @@ export const softDeleteListeningTestByIdOnDB = async (listeningTestId, adminId, 
             {$set: {isDeleted: true}},
             {returnDocument: "after", runValidators: true}
         );
-
-        const cacheExists = await redis.exists(`admin:listening:tests:page=${cachePage}:limit=${cacheLimit}`);
-
-        if(cacheExists){
-            await redis.del(`admin:listening:tests:page=${cachePage}:limit=${cacheLimit}`);
-            console.log("Cache deleted");
-        }
 
         return {
             message: "Listening Test successfully deleted",

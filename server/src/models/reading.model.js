@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { clearTestCaches } from '../helpers/cache.helper.js';
 
 const QuestionSchema = new mongoose.Schema({
     number: Number,
@@ -100,3 +101,5 @@ ReadingTestSchema.index(
 );
 
 export const ReadingTest = mongoose.model("ReadingTest", ReadingTestSchema);
+
+ReadingTestSchema.post(["save", "updateOne", "updateMany", "findOneAndUpdate", "deleteOne", "deleteMany"], () => clearTestCaches("reading"));

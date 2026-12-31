@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { clearTestCaches } from '../helpers/cache.helper';
 
 // 1. Sub-Schema for Individual Questions inside a Group
 const QuestionItemSchema = new mongoose.Schema({
@@ -117,3 +118,5 @@ function arrayLimit(val) {
 }
 
 export const ListeningTest = mongoose.model('ListeningTest', ListeningTestSchema);
+
+ListeningTestSchema.post(["save", "updateOne", "updateMany", "findOneAndUpdate", "deleteOne", "deleteMany"], () => clearTestCaches("listening"));
