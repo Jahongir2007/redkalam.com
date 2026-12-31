@@ -25,6 +25,8 @@ const saveNextTestVersion = async (Model, id, adminId, fields, status) => {
     const notDeleted = await Model.exists({ testId: current.testId, isLatestVersion: true, isDeleted: false });
     if (!notDeleted) throw httpError(404, "Test not found");
 
+    const latest = await Model.findOne({ testId: current.testId }).sort({ version: -1 }).select("version").lean();
+
     let next;
     try {
         next = await Model.create({ ...fields, testId: current.testId, version: latest.version + 1, status, createdBy: adminId, updatedBy: adminId });
