@@ -1113,8 +1113,8 @@ export const searchReadingTest = async (req, res, next) => {
 
 export const getListeningTests = async (req, res, next) => {
     try{
-        const limit = Math.min(Number(req.query.limit) || 5, 10);
-        const page = Math.max(Number(req.query.page) || 1, 1);
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 5));
 
         const listeningTests = await getListeningTestsFromDB(limit, page);
         return res.json(listeningTests);
