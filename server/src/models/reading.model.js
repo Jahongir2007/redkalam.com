@@ -100,6 +100,6 @@ ReadingTestSchema.index(
     { unique: true }
 );
 
-export const ReadingTest = mongoose.model("ReadingTest", ReadingTestSchema);
-
 ReadingTestSchema.post(["save", "updateOne", "updateMany", "findOneAndUpdate", "deleteOne", "deleteMany"], () => clearTestCaches("reading"));
+
+export const ReadingTest = mongoose.model("ReadingTest", ReadingTestSchema);
