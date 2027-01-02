@@ -247,7 +247,7 @@ export const logInOrRegisterUserWithGoogleCallback = async (req, res, next) => {
                 `${CLIENT_URL}/auth/google/callback?token=${authenticateUserWithGoogleData.data.userToken}`
             );
         }
-        console.error("Google sign-in failed:", result?.message);
+        console.error("Google sign-in failed:", authenticateUserWithGoogleData?.message);
     }catch(err){
         console.error("Google sign-in failed:", err.message);
     }
