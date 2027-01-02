@@ -18,6 +18,7 @@ import { User } from '../models/user.model.js';
 import { isValidEmail } from '../helpers/email.helper.js';
 
 const auth = new AuthVerify({});
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
 
 export const userLogin = async (req, res, next) => {
     try{
@@ -243,15 +244,14 @@ export const logInOrRegisterUserWithGoogleCallback = async (req, res, next) => {
         // return res.status(200).json(authenticateUserWithGoogleData);
         if((authenticateUserWithGoogleData.message === "User successfully registered with google data" || authenticateUserWithGoogleData.message === "Successfully verified with google data") && authenticateUserWithGoogleData.data.success && authenticateUserWithGoogleData.data.userToken){
             return res.redirect(
-                `http://localhost:5173/auth/google/callback?token=${authenticateUserWithGoogleData.data.userToken}`
+                `${CLIENT_URL}/auth/google/callback?token=${authenticateUserWithGoogleData.data.userToken}`
             );
-        }else{
-            console.log("Verification failed");
-            console.log(authenticateUserWithGoogleData);
         }
+        console.error("Google sign-in failed:", result?.message);
     }catch(err){
-        next(err);
+        console.error("Google sign-in failed:", err.message);
     }
+    return res.redirect(`${CLIENT_URL}/login?error=google`);
 }
 
 // export const checkGoogleCredential = async (req, res, next) => {
