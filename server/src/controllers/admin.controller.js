@@ -182,10 +182,8 @@ export const saveReadingTest = async (req, res, next) => {
             }
         }
 
-        if(status.toLowerCase() === "draft"){
-            const result = await saveDraftReadingTestToDB(adminId, {status, title, passages, questionGroups, questionsCount});
-            res.status(201).json(result);
-        }
+        const result = await saveDraftReadingTestToDB(adminId, {status, title, passages, questionGroups, questionsCount});
+        return res.status(201).json(result);
     }catch(err){
         next(err);
     }
