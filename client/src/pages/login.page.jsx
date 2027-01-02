@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { SOMETHING_WENT_WRONG } from "../config/messages.js";
+import { useState, useEffect } from "react";
+import { SOMETHING_WENT_WRONG, GOOGLE_SIGN_IN_FAILED } from "../config/messages.js";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Input from "../components/ui/input.jsx";
@@ -14,8 +14,15 @@ import AnonymousButton from "../components/ui/anonymousbutton.jsx";
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [serverResponse, setServerResponse] = useState("");
+    // Google sign-in that didn't finish comes back here as /login?error=google
+    const [googleFailed] = useState(() => new URLSearchParams(window.location.search).get("error") === "google");
+    const [serverResponse, setServerResponse] = useState(googleFailed ? GOOGLE_SIGN_IN_FAILED : "");
     const [loading, setLoading] = useState(false);
+
+    // Keep the message on screen, but drop ?error=google so a reload doesn't show it again
+    useEffect(() => {
+        if (googleFailed) window.history.replaceState({}, document.title, "/login");
+    }, [googleFailed]);
 
     const isAuth = useAuth();
     const isAdminAuth = useAdminAuth();
