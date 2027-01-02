@@ -37,7 +37,7 @@ export default function UserVerificationPage() {
                 navigate("/user");
             }, 0);
         }catch(err){
-            console.error("Invalid token:", error);
+            console.error("Invalid token:", err);
             navigate("/login");
         }
 
